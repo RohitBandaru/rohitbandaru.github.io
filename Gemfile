@@ -7,7 +7,6 @@ group :jekyll_plugins do
     gem 'jekyll-feed'
     gem 'jekyll-get-json'
     gem 'jekyll-imagemagick'
-    gem 'jekyll-jupyter-notebook'
     gem 'jekyll-link-attributes'
     gem 'jekyll-minifier'
     gem 'jekyll-paginate-v2'
@@ -22,6 +21,13 @@ group :jekyll_plugins do
     gem 'unicode_utils'
     gem 'webrick'
 end
+# Removed from Ruby's default gems in 3.4+; needed by jekyll/jekyll-scholar
+gem 'base64'
+gem 'bigdecimal'
+gem 'csv'
+gem 'logger'
+gem 'observer'
+
 group :other_plugins do
     gem 'css_parser'
     gem 'feedjira'
