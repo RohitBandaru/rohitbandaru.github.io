@@ -2,7 +2,7 @@
 # Site settings
 # -----------------------------------------------------------------------------
 
-title: blank # the website title (if blank, full name will be used instead)
+title: Rohit Bandaru # site title; when it equals your full name the header renders the styled name (first name bold)
 first_name: Rohit
 middle_name:
 last_name: Bandaru
@@ -10,6 +10,7 @@ email: roh.bandaru@gmail.com
 description: Deep dives into AI research by Rohit Bandaru — self-supervised learning, transformers, world models, generative models, and foundation models for robotics.
 keywords: machine-learning, ai, artificial-intelligence, research
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
+locale: en_US # Open Graph locale
 icon: blog/favicon.ico # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
 
 url: https://rohitbandaru.github.io # the base hostname & protocol for your site
@@ -37,6 +38,12 @@ repo_trophies:
 # Take a look to https://github.com/jekyll/jekyll-feed for more customization
 
 rss_icon: false
+
+feed:
+  posts_limit: 50 # jekyll-feed defaults to 10, which hides older posts from feed readers
+  collections:
+    notes:
+      path: /notes/feed.xml
 
 # -----------------------------------------------------------------------------
 # Layout
@@ -156,7 +163,7 @@ giscus:
   lang: en
 
 # Disqus comments (DEPRECATED)
-disqus_shortname: al-folio # put your disqus shortname
+disqus_shortname: # put your disqus shortname
 # https://help.disqus.com/en/articles/1717111-what-s-a-shortname
 
 # External sources.
@@ -231,16 +238,14 @@ exclude:
   - Gemfile.lock
   - INSTALL.md
   - LICENSE
-  - lighthouse_results/
   - package.json
   - package-lock.json
-  - _pages/about_einstein.md
   - purgecss.config.js
   - README.md
-  - readme_preview/
-  - requirements.txt
   - scripts/
   - vendor
+  - AGENTS.md
+  - CLAUDE.md
 keep_files:
   - CNAME
   - .nojekyll
@@ -252,7 +257,6 @@ plugins:
   - jekyll-feed
   - jekyll-get-json
   - jekyll-imagemagick
-  - jekyll-jupyter-notebook
   - jekyll-link-attributes
   - jekyll-minifier
   - jekyll-paginate-v2
@@ -279,7 +283,7 @@ sass:
 # -----------------------------------------------------------------------------
 
 jekyll-minifier:
-  exclude: ["robots.txt", "assets/js/search/*.js"]
+  exclude: ["robots.txt", "llms.txt", "assets/js/search/*.js"]
   uglifier_args:
     harmony: true
 

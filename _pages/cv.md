@@ -4,7 +4,7 @@ permalink: /cv/
 title: cv
 nav: false
 nav_order: 5
-cv_pdf: resume.pdf
+cv_pdf: /resume.pdf
 description:
 toc:
   sidebar: left

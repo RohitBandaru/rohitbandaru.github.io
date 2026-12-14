@@ -3,6 +3,7 @@ layout: default
 permalink: /blog/
 nav: true
 title: blog
+seo_title: "Blog: In-Depth Explanations of AI Research | Rohit Bandaru"
 description: "Deep dive blog posts on AI research: self-supervised learning, transformers, generative models, world models, vision language models, and robotics."
 pagination:
   enabled: false
@@ -179,7 +180,7 @@ pagination:
 </div>
 
   <div class="col-sm-3">
-    <img class="card-img" src="{{post.thumbnail | relative_url}}" style="object-fit: scale-down; max-height: 150px;" alt="image">
+    <img class="card-img" src="{{post.thumbnail | relative_url}}" style="object-fit: scale-down; max-height: 150px;" alt="" loading="lazy">
   </div>
 </div>
 {% endif %}
