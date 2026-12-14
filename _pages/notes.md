@@ -9,28 +9,18 @@ nav: true
 
 # Notes
 
-Notes on various resources, sharing to help others learn with these resources.
+Study notes from courses and lecture series, shared to help others learn from the same resources.
 
-## [Notes for MIT 6.S184: Flow Matching and Diffusion Models](/notes/mit-6-s184-flow-matching/)
+{% assign notes = site.notes | sort: 'date' | reverse %}
 
----
-
-## [PyTorch Cheatsheet](/notes/pytorch-cheatsheet/)
-
----
-
-## [ML Divergences](/notes/ml-divergences/)
-
----
-
-## [Foundations of Deep RL Series Notes](/notes/foundations-of-deep-rl-series-notes/)
-
----
-
-## [MIT The Human Brain](/notes/mit-the-human-brain/)
-
----
-
-## [Introduction to Neuroscience - Bing Wen Brunton](/notes/introduction-to-neuroscience/)
-
----
+<ul class="post-list notes-list">
+  {% for note in notes %}
+    <li class="post-item">
+      <div class="post-item-body">
+        <h2 class="post-item-title"><a href="{{ note.url | relative_url }}">{{ note.title }}</a></h2>
+        {% if note.description %}<p class="post-item-desc">{{ note.description }}</p>{% endif %}
+        <p class="post-meta"><time datetime="{{ note.date | date_to_xmlschema }}">{{ note.date | date: '%B %Y' }}</time></p>
+      </div>
+    </li>
+  {% endfor %}
+</ul>

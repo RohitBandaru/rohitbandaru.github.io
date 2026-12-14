@@ -37,15 +37,9 @@ After the script runs, images will have generic names like `Screenshot_2025-01-0
 
 Use lowercase kebab-case. The name should describe what the image shows based on the surrounding text.
 
-### Step 3: Update `_pages/notes.md`
+### Step 3: Check front matter for the notes index
 
-If importing a new note, add an entry to `_pages/notes.md`:
-
-```markdown
-### [Note Title](/notes/<slug>/)
-
----
-```
+`_pages/notes.md` lists notes automatically from the `_notes` collection (newest `date` first, showing `title` and `description`), so don't edit it. Make sure the new note has a `date:` and a one-sentence `description:` in its front matter.
 
 ### Step 4: Verify rendering
 

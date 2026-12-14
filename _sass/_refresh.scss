@@ -90,32 +90,197 @@ a {
 
 // Navbar -----------------------------------------------------------------------
 
+body.fixed-top-nav {
+  padding-top: 64px;
+}
+
 .navbar {
+  min-height: 64px;
+  padding-top: 0;
+  padding-bottom: 0;
   opacity: 1;
-  background-color: color-mix(in srgb, var(--global-bg-color) 86%, transparent);
-  backdrop-filter: saturate(180%) blur(10px);
-  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  border-bottom: 1px solid var(--global-divider-color);
+  background-color: color-mix(in srgb, var(--global-bg-color) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
 }
 
 .navbar.navbar-light {
   .navbar-brand {
-    font-size: 1.1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0;
+    margin-right: 1.5rem;
+    font-size: 1.05rem;
+    font-weight: 400;
     letter-spacing: -0.01em;
+    color: var(--global-text-color);
+
+    .font-weight-bold {
+      font-weight: 650 !important;
+    }
+
+    &:hover .brand-avatar {
+      box-shadow: 0 0 0 2px var(--global-theme-color);
+    }
+  }
+
+  .brand-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--global-divider-color);
+    transition: box-shadow 0.15s ease;
+  }
+
+  .navbar-nav {
+    align-items: center;
+    gap: 0.25rem;
   }
 
   .navbar-nav .nav-item .nav-link {
-    font-size: 0.95rem;
+    font-size: 0.925rem;
     font-weight: 500;
+    text-transform: capitalize;
     color: var(--global-text-color-light);
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    transition:
+      color 0.15s ease,
+      background 0.15s ease;
 
     &:hover {
       color: var(--global-text-color);
+      background: var(--refresh-surface);
     }
   }
 
   .navbar-nav .nav-item.active > .nav-link {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--global-text-color);
+    background: var(--refresh-chip-bg);
+  }
+}
+
+#search-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: 0.5rem;
+  padding: 0.35rem 0.45rem 0.35rem 0.7rem;
+  font-family: $font-sans;
+  font-size: 0.85rem;
+  color: var(--global-text-color-light);
+  background: var(--refresh-surface);
+  border: 1px solid var(--global-divider-color);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    color: var(--global-text-color);
+    border-color: color-mix(
+      in srgb,
+      var(--global-theme-color) 50%,
+      var(--global-divider-color)
+    );
+  }
+
+  .ti {
+    font-size: 0.95rem;
+  }
+
+  .search-label {
+    margin-right: 1.25rem;
+  }
+
+  .search-kbd {
+    font-family: $font-sans;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--global-text-color-light);
+    background: var(--global-bg-color);
+    border: 1px solid var(--global-divider-color);
+    border-radius: 5px;
+    padding: 0.1rem 0.35rem;
+    box-shadow: none;
+  }
+}
+
+.toggle-container {
+  display: flex;
+  align-items: center;
+  margin-left: 0.4rem;
+}
+
+#light-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--global-text-color-light);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    color: var(--global-text-color);
+    background: var(--refresh-surface);
+    border-color: var(--global-divider-color);
+  }
+
+  i {
+    padding: 0 !important;
+    font-size: 1.05rem;
+  }
+}
+
+// Reading progress bar: thin accent line under the nav
+progress,
+.progress-container {
+  top: 63px;
+}
+
+progress {
+  height: 2px;
+}
+
+// Mobile menu
+@media (max-width: 575.98px) {
+  .navbar .navbar-collapse {
+    padding: 0.5rem 0 1rem;
+  }
+
+  .navbar.navbar-light .navbar-nav {
+    align-items: stretch;
+    gap: 0.15rem;
+  }
+
+  .navbar.navbar-light .navbar-nav .nav-item .nav-link {
+    text-align: left;
+    padding: 0.6rem 0.8rem;
+  }
+
+  #search-toggle {
+    margin: 0.5rem 0 0;
+    width: 100%;
+
+    .search-label {
+      margin-right: auto;
+    }
+  }
+
+  .toggle-container {
+    margin: 0.5rem 0 0;
   }
 }
 
@@ -541,12 +706,15 @@ footer.sticky-bottom {
 
 // Notes index ----------------------------------------------------------------------------
 
-.notes-index h2 a {
-  color: var(--global-text-color);
-  text-decoration: none;
+.notes-list {
+  margin-top: 1rem;
 
-  &:hover {
-    color: var(--global-theme-color);
+  .post-item-title {
+    font-size: 1.25rem;
+  }
+
+  .post-meta {
+    margin-bottom: 0;
   }
 }
 

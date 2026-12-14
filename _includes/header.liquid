@@ -8,28 +8,18 @@
     role="navigation"
   >
     <div class="container">
-      {% if page.permalink != '/' %}
-        <a class="navbar-brand title font-weight-lighter" href="{{ site.baseurl }}/">
-          {% if site.title == 'blank' or site.title == full_name %}
-            {% if site.first_name %}
-              <span class="font-weight-bold">
-                {{- site.first_name -}}
-              </span>
-            {% endif %}
-            {% if site.middle_name %}
-              {{- site.middle_name -}}
-            {% endif %}
-            {% if site.last_name %}
-              {{- site.last_name -}}
-            {% endif %}
-          {% else %}
-            {{- site.title -}}
-          {% endif %}
-        </a>
-      {% elsif site.enable_navbar_social %}
-        <!-- Social Icons -->
-        <div class="navbar-brand social">{% include social.liquid %}</div>
-      {% endif %}
+      <a class="navbar-brand title" href="{{ site.baseurl }}/">
+        <img class="brand-avatar" src="{{ '/assets/img/prof_pic.jpg' | relative_url }}" alt="" width="28" height="28">
+        <span class="brand-name">
+          {%- if site.title == 'blank' or site.title == full_name -%}
+            <span class="font-weight-bold">{{ site.first_name }}</span>
+            {% if site.middle_name %}{{ site.middle_name }} {% endif -%}
+            {{- site.last_name }}
+          {%- else -%}
+            {{ site.title }}
+          {%- endif -%}
+        </span>
+      </a>
       <!-- Navbar Toggle -->
       <button
         class="navbar-toggler collapsed ml-auto"
@@ -124,15 +114,17 @@
           {% if site.search_enabled %}
             <!-- Search -->
             <li class="nav-item">
-              <button id="search-toggle" title="Search" onclick="openSearchModal()">
-                <span class="nav-link">ctrl k <i class="ti ti-search"></i></span>
+              <button id="search-toggle" type="button" title="Search" aria-label="Search" onclick="openSearchModal()">
+                <i class="ti ti-search"></i>
+                <span class="search-label">Search</span>
+                <kbd class="search-kbd">Ctrl K</kbd>
               </button>
             </li>
           {% endif %}
           {% if site.enable_darkmode %}
             <!-- Toogle theme mode -->
             <li class="toggle-container">
-              <button id="light-toggle" title="Change theme">
+              <button id="light-toggle" type="button" title="Change theme" aria-label="Change theme">
                 <i class="ti ti-sun-moon" id="light-toggle-system"></i>
                 <i class="ti ti-moon-filled" id="light-toggle-dark"></i>
                 <i class="ti ti-sun-filled" id="light-toggle-light"></i>
