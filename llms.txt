@@ -1,0 +1,43 @@
+# Rohit Bandaru
+
+> Deep dives into AI research by Rohit Bandaru — self-supervised learning, transformers, world models, generative models, and foundation models for robotics.
+
+Long-form, technical explanations of machine learning research, written by Rohit Bandaru. Each post works through the key papers in an area, explains the ideas and math behind them, and compares methods. Posts include figures from the original papers, with links to the sources.
+
+When citing, please link to the canonical post URL. Each post has a suggested citation (plain text and BibTeX) at the bottom.
+
+## Blog posts
+
+- [Foundation Models for Robotics: Vision-Language-Action (VLA)](https://rohitbandaru.github.io/blog/Foundation-Models-for-Robotics-VLA/): How vision-language-action models bring foundation models to robotics, covering RT-1, RT-2, OpenVLA, pi0, and Hi Robot. (published 2025-09-28; topics: robotics, computer-vision, deep-learning, reinforcement-learning, transformer)
+- [Vision Language Models](https://rohitbandaru.github.io/blog/Vision-Language-Models/): How vision language models connect images to text for zero-shot tasks, covering CLIP, SigLIP, Flamingo, and LLaVA. (published 2025-08-14; topics: computer-vision, deep-learning, transformer, multimodal)
+- [World Models](https://rohitbandaru.github.io/blog/World-Models/): How world models learn to predict the effect of actions on an environment, covering Dreamer, Genie, Cosmos, and DINO-WM. (published 2025-03-02; topics: computer-vision, deep-learning, reinforcement-learning)
+- [Variational Autoencoders: VAE to VQ-VAE / dVAE](https://rohitbandaru.github.io/blog/VAEs/): From autoencoders to VAE, VQ-VAE, and dVAE: the ELBO, the reparameterization trick, discrete latents, and why they matter for image generation. (published 2025-02-10; topics: computer-vision, deep-learning)
+- [Transformer Design Guide (Part 2: Modern Architecture)](https://rohitbandaru.github.io/blog/Transformer-Design-Guide-Pt2/): Part 2 of the Transformer design guide, covering RMSNorm, SwiGLU, RoPE, FlashAttention, KV caching, GQA, and mixture-of-experts. (published 2025-01-11; topics: transformer)
+- [Transformer Design Guide (Part 1: Vanilla)](https://rohitbandaru.github.io/blog/Transformer-Design-Guide-Pt1/): Part 1 of a thorough guide to the Transformer, breaking down attention, embeddings, and every component of the original architecture. (published 2024-11-03, updated 2024-12-11; topics: transformer)
+- [Self-Supervision from Videos](https://rohitbandaru.github.io/blog/Self-Supervision-from-Videos/): Self-supervised learning from video, and how methods like VideoMAE use temporal structure to learn representations without labels. (published 2024-10-06; topics: computer-vision, self-supervised-learning)
+- [SSL with Vision Transformers](https://rohitbandaru.github.io/blog/SSL-with-Vision-Transformers/): How self-supervised learning adapts to vision transformers through masking, covering MAE, BEiT, DINO, DINOv2, iBOT, and data2vec. (published 2024-08-01; topics: self-supervised-learning, transformer, computer-vision)
+- [Deep Dive into Yann LeCun’s JEPA](https://rohitbandaru.github.io/blog/JEPA-Deep-Dive/): A deep dive into Yann LeCun's Joint Embedding Predictive Architecture, covering I-JEPA, V-JEPA, V-JEPA 2, and energy-based alternatives to generative AI. (published 2024-07-31, updated 2025-07-04; topics: self-supervised-learning, ai, computer-vision)
+- [Scaling Deep Learning](https://rohitbandaru.github.io/blog/Scaling-Deep-Learning/): Intuitions for scaling deep learning across many GPUs: data, model, pipeline, and tensor parallelism, and how each affects training. (published 2023-02-21; topics: applied-ml)
+- [Knowledge Distillation as Self-Supervised Learning](https://rohitbandaru.github.io/blog/knowledge-distillation-ssl/): A review of SEED (ICLR 2021), which unifies knowledge distillation and self-supervised learning to pretrain small networks without labels. (published 2022-01-11; topics: paper-review, self-supervised-learning, knowledge-distillation, computer-vision)
+- [Self-Supervised Learning  -  Getting more out of data](https://rohitbandaru.github.io/blog/Self-Supervised-Learning/): An introduction to self-supervised learning and how contrastive methods like SimCLR, BYOL, and SwAV learn image representations from unlabeled data. (published 2021-08-14; topics: computer-vision, self-supervised-learning)
+- [Domain Adaptation](https://rohitbandaru.github.io/blog/Domain-Adaptation/): Why a model trained on one dataset fails on a slightly different one, and how domain adaptation methods close the domain shift gap in computer vision. (published 2021-08-09; topics: computer-vision)
+- [Pruning Neural Networks](https://rohitbandaru.github.io/blog/Neural-Network-Pruning/): How neural network pruning compresses trained models by removing weights and neurons, and the tradeoff between model size and accuracy. (published 2020-09-01; topics: applied-ml)
+
+## Notes
+
+Study notes from university courses and lecture series.
+
+- [Notes for MIT 6.S184: Flow Matching and Diffusion Models](https://rohitbandaru.github.io/notes/mit-6-s184-flow-matching/): Notes for MIT 6.S184 on flow matching and diffusion models: flow and diffusion models, score functions, training targets, and classifier-free guidance.
+- [PyTorch Cheatsheet](https://rohitbandaru.github.io/notes/pytorch-cheatsheet/): A dense PyTorch quick reference covering tensor creation, dtypes, ops, autograd, and modules, for readers with prior framework experience.
+- [ML Divergences](https://rohitbandaru.github.io/notes/ml-divergences/): KL divergence and other measures of difference between probability distributions, and the properties that make KL divergence so widely used in ML.
+- [MIT The Human Brain](https://rohitbandaru.github.io/notes/mit-the-human-brain/): Notes from MIT 9.13 The Human Brain, covering neuroanatomy, cognitive neuroscience methods, category selectivity, navigation, and development.
+- [Introduction to Neuroscience](https://rohitbandaru.github.io/notes/introduction-to-neuroscience/): Notes from Bing Wen Brunton's introductory neuroscience course, covering the neuron doctrine, resting potential, synapses, and synaptic transmission.
+- [Foundations of Deep RL Series Notes](https://rohitbandaru.github.io/notes/foundations-of-deep-rl-series-notes/): Notes from Pieter Abbeel's Foundations of Deep RL lecture series, covering MDPs, DQN and its variants, policy gradients, PPO, and model-based RL.
+
+## About
+
+- [About Rohit Bandaru](https://rohitbandaru.github.io/)
+- [All blog posts](https://rohitbandaru.github.io/blog/)
+- [Atom feed (posts)](https://rohitbandaru.github.io/feed.xml)
+- [X / Twitter](https://x.com/rohit_bandaru)
+- [GitHub](https://github.com/RohitBandaru)
