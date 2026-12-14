@@ -1,0 +1,556 @@
+/*******************************************************************************
+ * 2026 refresh: editorial typography and a calmer palette.
+ * Imported last in main.scss, so everything here overrides the al-folio base.
+ ******************************************************************************/
+
+$font-sans:
+  "Inter",
+  -apple-system,
+  BlinkMacSystemFont,
+  "Segoe UI",
+  Roboto,
+  "Helvetica Neue",
+  Arial,
+  sans-serif;
+$font-serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman",
+  serif;
+$font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+  monospace;
+
+// Palette ----------------------------------------------------------------------
+
+:root {
+  --global-bg-color: #ffffff;
+  --global-text-color: #1f2328;
+  --global-text-color-light: #656d76;
+  --global-theme-color: #3b5bdb;
+  --global-hover-color: #2f49b8;
+  --global-divider-color: #e6e8eb;
+  --global-card-bg-color: #ffffff;
+  --global-code-bg-color: #f5f6f8;
+  --global-footer-bg-color: #ffffff;
+  --global-footer-text-color: #656d76;
+  --global-footer-link-color: #1f2328;
+  --refresh-chip-bg: #eef1fb;
+  --refresh-chip-text: #3451c4;
+  --refresh-surface: #f8f9fb;
+}
+
+html[data-theme="dark"] {
+  --global-bg-color: #15171c;
+  --global-text-color: #dfe2e7;
+  --global-text-color-light: #949ba7;
+  --global-theme-color: #91a7ff;
+  --global-hover-color: #b4c3ff;
+  --global-divider-color: #2b2f37;
+  --global-card-bg-color: #1c1f25;
+  --global-code-bg-color: #1f232a;
+  --global-footer-bg-color: #15171c;
+  --global-footer-text-color: #949ba7;
+  --global-footer-link-color: #dfe2e7;
+  --refresh-chip-bg: #232a40;
+  --refresh-chip-text: #b4c3ff;
+  --refresh-surface: #1b1e24;
+}
+
+// Base type --------------------------------------------------------------------
+
+body {
+  font-family: $font-sans;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: $font-sans;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--global-text-color);
+}
+
+a {
+  color: var(--global-theme-color);
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--global-hover-color);
+  }
+}
+
+::selection {
+  background: var(--refresh-chip-bg);
+}
+
+// Navbar -----------------------------------------------------------------------
+
+.navbar {
+  opacity: 1;
+  background-color: color-mix(in srgb, var(--global-bg-color) 86%, transparent);
+  backdrop-filter: saturate(180%) blur(10px);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+}
+
+.navbar.navbar-light {
+  .navbar-brand {
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+  }
+
+  .navbar-nav .nav-item .nav-link {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--global-text-color-light);
+
+    &:hover {
+      color: var(--global-text-color);
+    }
+  }
+
+  .navbar-nav .nav-item.active > .nav-link {
+    font-weight: 600;
+    color: var(--global-text-color);
+  }
+}
+
+// Article ------------------------------------------------------------------------
+
+.post-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--global-divider-color);
+
+  .post-title {
+    font-size: 2.6rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.75rem;
+  }
+
+  .post-lede {
+    font-family: $font-serif;
+    font-size: 1.2rem;
+    line-height: 1.55;
+    color: var(--global-text-color-light);
+    margin-bottom: 1.1rem;
+  }
+}
+
+.post .post-meta {
+  font-size: 0.875rem;
+  color: var(--global-text-color-light);
+  margin-bottom: 0.75rem;
+
+  .sep {
+    margin: 0 0.4rem;
+    opacity: 0.6;
+  }
+}
+
+.post .post-tags,
+.post-item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  margin: 0;
+}
+
+.tag-chip {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: var(--refresh-chip-bg);
+  color: var(--refresh-chip-text) !important;
+  text-decoration: none !important;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+a.tag-chip:hover {
+  background: var(--global-theme-color);
+  color: var(--global-bg-color) !important;
+}
+
+.post-content {
+  font-family: $font-serif;
+  font-size: 1.125rem;
+  line-height: 1.75;
+
+  p,
+  li {
+    font-family: $font-serif;
+  }
+
+  p {
+    margin-bottom: 1.25rem;
+  }
+
+  h2,
+  h3,
+  h4 {
+    color: var(--global-text-color);
+    scroll-margin-top: 80px;
+  }
+
+  h2 {
+    font-size: 1.75rem;
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  h3 {
+    font-size: 1.35rem;
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+  }
+
+  h4 {
+    font-size: 1.1rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  // Headings that are links shouldn't turn accent-colored
+  h2 a,
+  h3 a,
+  h4 a {
+    color: inherit;
+  }
+
+  a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(
+      in srgb,
+      var(--global-theme-color) 40%,
+      transparent
+    );
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  ul,
+  ol {
+    padding-left: 1.4rem;
+  }
+
+  li {
+    margin-bottom: 0.35rem;
+  }
+
+  blockquote {
+    font-family: $font-serif;
+    font-size: 1.1rem;
+    border-left: 3px solid var(--global-theme-color);
+    background: var(--refresh-surface);
+    padding: 0.9rem 1.25rem;
+    margin: 1.5rem 0;
+    border-radius: 0 6px 6px 0;
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  figure {
+    margin: 2rem 0;
+  }
+
+  table {
+    font-family: $font-sans;
+    font-size: 0.95rem;
+  }
+}
+
+.caption,
+figcaption.caption {
+  font-family: $font-sans;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--global-text-color-light);
+  margin-top: 0.6rem;
+
+  a {
+    color: var(--global-text-color-light);
+    text-decoration: underline;
+  }
+}
+
+// Code ---------------------------------------------------------------------------
+
+code {
+  font-family: $font-mono;
+  font-size: 0.86em;
+  color: var(--global-text-color);
+  background-color: var(--global-code-bg-color);
+  border-radius: 4px;
+  padding: 0.12em 0.35em;
+}
+
+pre {
+  font-family: $font-mono;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--global-text-color);
+  background-color: var(--global-code-bg-color);
+  border: 1px solid var(--global-divider-color);
+  border-radius: 8px;
+  padding: 0.9rem 1.1rem;
+}
+
+.post-content pre code {
+  font-size: inherit;
+}
+
+// Table of contents --------------------------------------------------------------
+
+nav[data-toggle="toc"] {
+  top: 6rem;
+  font-family: $font-sans;
+
+  .nav > li > a,
+  .nav .nav > li > a,
+  .nav-link.active {
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--global-text-color-light);
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+  }
+
+  .nav > li > a:hover {
+    color: var(--global-text-color);
+  }
+
+  .nav-link.active {
+    color: var(--global-text-color);
+    font-weight: 600;
+    border-left-color: var(--global-theme-color);
+  }
+}
+
+// Related posts --------------------------------------------------------------------
+
+.related-posts {
+  margin-top: 3.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--global-divider-color);
+
+  h2 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--global-text-color-light);
+    margin-bottom: 1rem;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  li {
+    border-bottom: 1px solid var(--global-divider-color);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    color: var(--global-text-color);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--global-theme-color);
+    }
+  }
+
+  .related-date {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--global-text-color-light);
+  }
+}
+
+// Blog index -----------------------------------------------------------------------
+
+.header-bar {
+  text-align: left;
+  padding: 1rem 0 1.75rem;
+  margin-bottom: 0.5rem;
+
+  h1 {
+    color: var(--global-text-color);
+    font-size: 2.6rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 0.4rem;
+  }
+
+  h2 {
+    font-size: 1.15rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--global-text-color-light);
+    margin: 0;
+  }
+}
+
+.post-list {
+  li.post-item {
+    display: flex;
+    gap: 1.75rem;
+    align-items: flex-start;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--global-divider-color);
+  }
+
+  .post-item-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .post-item-title {
+    font-size: 1.35rem;
+    font-weight: 650;
+    line-height: 1.3;
+    margin-bottom: 0.4rem;
+
+    a {
+      color: var(--global-text-color);
+
+      &:hover {
+        color: var(--global-theme-color);
+      }
+    }
+  }
+
+  .post-item-desc {
+    font-family: $font-serif;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: var(--global-text-color-light);
+    margin-bottom: 0.6rem;
+  }
+
+  li .post-meta {
+    font-size: 0.825rem;
+    margin-bottom: 0.65rem;
+
+    .sep {
+      margin: 0 0.4rem;
+      opacity: 0.6;
+    }
+  }
+
+  .post-item-thumb {
+    flex: 0 0 180px;
+    height: 120px;
+    border-radius: 10px;
+    border: 1px solid var(--global-divider-color);
+    background: #fff; // figures are drawn on white; keep them legible in dark mode
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .post-list .post-item-thumb {
+    display: none !important;
+  }
+
+  .post-header .post-title,
+  .header-bar h1 {
+    font-size: 2rem;
+  }
+}
+
+// About / home -----------------------------------------------------------------------
+
+.post-header .post-title:has(.font-weight-bold) {
+  font-weight: 400;
+}
+
+.post-header .post-title .font-weight-bold {
+  font-weight: 700 !important;
+}
+
+.social .contact-icons {
+  font-size: 1.6rem;
+
+  a {
+    margin: 0 0.4rem;
+
+    i::before {
+      color: var(--global-text-color-light);
+    }
+  }
+}
+
+.social .contact-note {
+  color: var(--global-text-color-light);
+}
+
+// Footer -------------------------------------------------------------------------------
+
+footer.sticky-bottom {
+  font-size: 0.85rem;
+  color: var(--global-text-color-light);
+  padding: 2rem 0;
+  margin-top: 3rem;
+
+  .container {
+    color: var(--global-text-color-light);
+  }
+}
+
+// Notes index ----------------------------------------------------------------------------
+
+.notes-index h2 a {
+  color: var(--global-text-color);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--global-theme-color);
+  }
+}
+
+// al-folio renders this wrapper even when display_tags is empty
+.tag-category-list:not(:has(li)) {
+  display: none;
+}

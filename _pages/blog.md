@@ -113,77 +113,38 @@ pagination:
     {% for post in postlist %}
 
     {% if post.external_source == blank %}
-      {% assign read_time = post.content | number_of_words | divided_by: 180 | plus: 1 %}
+      {% assign read_time = post.content | strip_html | number_of_words | divided_by: 200 | plus: 1 %}
     {% else %}
-      {% assign read_time = post.feed_content | strip_html | number_of_words | divided_by: 180 | plus: 1 %}
+      {% assign read_time = post.feed_content | strip_html | number_of_words | divided_by: 200 | plus: 1 %}
     {% endif %}
-    {% assign year = post.date | date: "%Y" %}
-    {% assign tags = post.tags | join: "" %}
-    {% assign categories = post.categories | join: "" %}
+    {% if post.redirect == blank %}
+      {% assign post_href = post.url | relative_url %}
+    {% elsif post.redirect contains '://' %}
+      {% assign post_href = post.redirect %}
+    {% else %}
+      {% assign post_href = post.redirect | relative_url %}
+    {% endif %}
 
-    <li>
-
-{% if post.thumbnail %}
-
-<div class="row">
-          <div class="col-sm-9">
-{% endif %}
-        <h3>
-        {% if post.redirect == blank %}
-          <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-        {% elsif post.redirect contains '://' %}
-          <a class="post-title" href="{{ post.redirect }}" target="_blank">{{ post.title }}</a>
-          <svg width="2rem" height="2rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-            <path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path>
-          </svg>
-        {% else %}
-          <a class="post-title" href="{{ post.redirect | relative_url }}">{{ post.title }}</a>
-        {% endif %}
-      </h3>
-      <p>{{ post.description }}</p>
-      <p class="post-meta">
-        {{ read_time }} min read &nbsp; &middot; &nbsp;
-        {{ post.date | date: '%B %d, %Y' }}
-        {% if post.external_source %}
-        &nbsp; &middot; &nbsp; {{ post.external_source }}
-        {% endif %}
-      </p>
-      <p class="post-tags">
-        <a href="{{ year | prepend: '/' | prepend: site.baseurl}}">
-          <i class="fa-solid fa-calendar fa-sm"></i> {{ year }} </a>
-
-          {% if tags != "" %}
-          &nbsp; &middot; &nbsp;
-            {% for tag in post.tags %}
-            <a href="{{ tag | slugify | prepend: '/tag/' | prepend: site.baseurl}}">
-              <i class="fa-solid fa-hashtag fa-sm"></i> {{ tag }}</a>
-              {% unless forloop.last %}
-                &nbsp;
-              {% endunless %}
-              {% endfor %}
-          {% endif %}
-
-          {% if categories != "" %}
-          &nbsp; &middot; &nbsp;
-            {% for category in post.categories %}
-            <a href="{{ category | slugify | prepend: '/category/' | prepend: site.baseurl}}">
-              <i class="fa-solid fa-tag fa-sm"></i> {{ category }}</a>
-              {% unless forloop.last %}
-                &nbsp;
-              {% endunless %}
-              {% endfor %}
-          {% endif %}
-    </p>
-
-{% if post.thumbnail %}
-
-</div>
-
-  <div class="col-sm-3">
-    <img class="card-img" src="{{post.thumbnail | relative_url}}" style="object-fit: scale-down; max-height: 150px;" alt="" loading="lazy">
-  </div>
-</div>
-{% endif %}
+    <li class="post-item">
+      <div class="post-item-body">
+        <h3 class="post-item-title"><a href="{{ post_href }}">{{ post.title }}</a></h3>
+        <p class="post-item-desc">{{ post.description }}</p>
+        <p class="post-meta">
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%B %-d, %Y' }}</time>
+          <span class="sep">&middot;</span>{{ read_time }} min read
+          {% if post.external_source %}<span class="sep">&middot;</span>{{ post.external_source }}{% endif %}
+        </p>
+        <div class="post-item-tags">
+          {% for tag in post.tags %}
+            <a class="tag-chip" href="{{ tag | slugify | prepend: '/tag/' | append: '/' | relative_url }}">{{ tag }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% if post.thumbnail %}
+        <a class="post-item-thumb" href="{{ post_href }}" tabindex="-1" aria-hidden="true">
+          <img src="{{ post.thumbnail | relative_url }}" alt="" loading="lazy">
+        </a>
+      {% endif %}
     </li>
 
     {% endfor %}

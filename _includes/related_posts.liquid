@@ -1,7 +1,7 @@
 {% comment %}
   Related posts ranked by number of shared tags (most first, newest first within
   a tie). Falls back to the most recent posts when nothing shares a tag, e.g. on
-  notes. site.related_posts without LSI is just "most recent", so we don't use it.
+  notes, and tops up with recent posts. site.related_posts without LSI is just "most recent", so we don't use it.
 {% endcomment %}
 {% assign max_related = site.related_blog_posts.max_related | default: 5 %}
 {% assign related = '' | split: '' %}
@@ -21,30 +21,32 @@
     {% endif %}
   {% endfor %}
 {% endfor %}
-{% if related.size == 0 %}
-  {% for post in site.posts %}
-    {% if post.url != page.url and related.size < max_related %}
-      {% assign related = related | push: post %}
-    {% endif %}
-  {% endfor %}
-{% endif %}
+{% comment %} Top up with the most recent posts so there are always max_related. {% endcomment %}
+{% assign related_urls = related | map: 'url' %}
+{% for post in site.posts %}
+  {% if related.size >= max_related %}
+    {% break %}
+  {% endif %}
+  {% unless post.url == page.url or related_urls contains post.url %}
+    {% assign related = related | push: post %}
+  {% endunless %}
+{% endfor %}
 
 {% if related.size > 0 %}
-  <br>
-  <hr>
-  <br>
-
-  <!-- data-toc-skip keeps this heading out of the sidebar table of contents -->
-  <h2 class="text-3xl font-semibold mb-4 mt-12" data-toc-skip>Other articles to read</h2>
-  <ul class="list-disc pl-8">
-    {% for post in related %}
-      <li class="my-2">
-        <a class="text-pink-700 underline font-semibold hover:text-pink-800" href="{{ post.url | relative_url }}">
-          {{- post.title -}}
-        </a>
-      </li>
-    {% endfor %}
-  </ul>
+  <section class="related-posts">
+    <!-- data-toc-skip keeps this heading out of the sidebar table of contents -->
+    <h2 data-toc-skip>Keep reading</h2>
+    <ul>
+      {% for post in related %}
+        <li>
+          <a href="{{ post.url | relative_url }}">
+            <span>{{ post.title }}</span>
+            <span class="related-date">{{ post.date | date: '%b %Y' }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
 {% endif %}
 {% if site.newsletter.enabled and site.footer_fixed %}
   <p class="mb-2" style="margin-top: 1.5rem !important">Subscribe to be notified of future articles:</p>
