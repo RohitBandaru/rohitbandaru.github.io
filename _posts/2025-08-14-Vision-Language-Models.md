@@ -22,7 +22,7 @@ We will first clarify some of the terminology:
 - **Vision Language Model (VLM)**: An LLM with a vision encoder, allowing it to understand images.
 - **Multimodal Language Model (MLLM)**: A more general type of model that is built to process multiple modalities: images, video, audio.
 
-## Open VLMs
+### Open VLMs
 
 - [PaliGemma](https://arxiv.org/abs/2407.07726), [PaliGemma 2](https://arxiv.org/abs/2412.03555) (2024)
 - [DeepSeek-VL](https://arxiv.org/abs/2403.05525), [DeepSeek-VL2](https://arxiv.org/abs/2412.10302) (2024)
@@ -32,11 +32,11 @@ We will first clarify some of the terminology:
 
 In this blog we will cover the vision encoders used in VLMs, different types of VLM architectures, and the training recipes used to train SOTA models.
 
-# Vision Encoders
+## Vision Encoders
 
 In order to build a VLM, we need a vision encoder to map images/videos into embeddings or sequences of embeddings. While we could use a pure vision encoder model (as explained in my previous [SSL blog posts](/blog/SSL-with-Vision-Transformers/)), we achieve better performance when training vision encoders alongside text. Let's explore some methods for pretraining vision encoders using image-text pairs.
 
-## [CLIP](https://arxiv.org/abs/2103.00020)
+### [CLIP](https://arxiv.org/abs/2103.00020)
 
 Introduced by [Radford et al. 2021](https://arxiv.org/abs/2103.00020), CLIP is a simple way to learn image representations. They use a dataset of 400 million image - text pairs scraped from the internet.
 
@@ -68,7 +68,7 @@ $$
 
 [Jia et al. 2021](https://arxiv.org/abs/2102.05918) released ALIGN shortly after which implements a similar approach. This method uses a different model architecture but uses the same contrastive training method. The dataset is much larger but noisier.
 
-## [SigLIP](https://arxiv.org/abs/2303.15343)
+### [SigLIP](https://arxiv.org/abs/2303.15343)
 
 SigLIP, introduced by [Zhai et al. 2023](https://arxiv.org/abs/2303.15343), replaces the softmax-based contrastive learning approach used in CLIP with a pairwise sigmoid loss. Instead of computing softmax across all pairs in a batch, SigLIP treats each image-text pair as an independent binary classification problem. This makes the training easier to parallelize across the batch.
 
@@ -86,7 +86,7 @@ The advantage of this compared to CLIP is that we do not need to calculate a glo
 
 Each device gets a chunk of the images. In step 1, they compute the loss with respect to the matching chunk of text. Each device then iterates through the other chunks of text embeddings (containing only negatives) and accumulates the loss.
 
-## [CapPa](https://arxiv.org/abs/2306.07915v5)
+### [CapPa](https://arxiv.org/abs/2306.07915v5)
 
 An alternative to the contrastive training methods of CLIP/ALIGN and SigLIP is image captioning. The pretraining task is to predict the text from the image. This is also closer to how the vision encoder will be used in a VLM.
 
@@ -96,7 +96,7 @@ Captioning is an alternative training method. A transformer decoder (LLM) is tra
 
 In addition to captioning (Cap), this work also incorporates parallel decoding to get CapPa. Instead of auto-regressive token prediction, the model predicts all tokens simultaneously. This is done by masking out all of the input tokens to the model and replacing causal attention with bidirectional self attention. The model switches between these autoregressive and parallel decoding modes. The authors find that this mixture performs better than using either mode alone.
 
-## [CoCa](https://arxiv.org/abs/2205.01917)
+### [CoCa](https://arxiv.org/abs/2205.01917)
 
 This paper introduces Contrastive Captioner (CoCa), which is a method that unifies the contrastive and captioning approaches to learning from image text pairs.
 
@@ -114,13 +114,13 @@ Attention pooling aggregates the vision embeddings into a single embedding, whic
 
 The contrastive loss can suffer from the hard negatives problem, where random sampling doesn’t yield the hard negatives that the model needs to learn fine-grained distinctions. The challenge with captioning is that it forces the model to predict very specific details that may be noisy or inconsistent across large datasets, making it overly sensitive to fine-grained variations that parallel the hard negatives issue. Combining these losses is a promising approach to get the best of both worlds.
 
-## Dynamic Resolution
+### Dynamic Resolution
 
 So far, we've discussed encoders that process fixed-resolution images, such as 224×224 or 384×384 pixels. However, this approach has fundamental limitations. High-resolution images lose important details when downscaled, while low-resolution images waste computational resources when upscaled with padding. Unlike CNNs, transformers can handle variable-sized inputs—a capability we should leverage for vision tasks.
 
 Modern VLMs have shifted toward dynamic resolution approaches that can handle variable input sizes more effectively. Rather than forcing all images into the same resolution, these methods adapt the processing to match the image's native aspect ratio and information density. Implementation approaches include [Native Resolution ViT](https://arxiv.org/abs/2307.06304) and dynamic tiling, though we won't cover these in detail here.
 
-# VLM Architectures
+## VLM Architectures
 
 In multimodal ML and data processing, there are different ways to combine modalities:
 
@@ -142,7 +142,7 @@ Transformers have a quadratic computational complexity with respect to token len
 
 We will now examine the architectural patterns used in VLMs. For early fusion, there are two main approaches: inserting vision tokens into the input sequence with an MLP adapter, or using cross attention with learned query embeddings.
 
-## Cross Attention Adapter
+### Cross Attention Adapter
 
 Cross attention adapters, also called attention poolers, compress sets of embeddings into a fixed number of output embeddings using learned query embeddings. These learned query embeddings attend to the vision tokens through cross attention, where keys and values are derived from the vision encoder's output.
 
@@ -154,7 +154,7 @@ This cross attention layer is added in between the ViT and the LLM. The existing
 
 This architecture can gracefully handle different resolutions of images, but they train with 224x224 and post-train with 448x448. For the higher resolution post training, they increase the number of query embeddings from 256 to 1024.
 
-## **MLP Adapter**
+### **MLP Adapter**
 
 In the [LLaVA](https://arxiv.org/abs/2304.08485) work by [Liu et al. 2023](https://arxiv.org/abs/2304.08485), the authors train a simple VLM architecture by combining a pretrained LLM ([Vicuna](https://github.com/lm-sys/FastChat) model, open-source instruction-tuned LLaMA) and a pretrained vision encoder (CLIP ViT-L). The vision tokens are linearly projected and then concatenated to the input of the LLM decoder.
 
@@ -164,7 +164,7 @@ This approach is currently more popular than cross attention. Qwen switched to M
 
 With MLPs, we have less control over the token lengths. The simplest way to compress the token length is to project multiple vision encoder embeddings into the same input embedding. This is used in [Qwen2.5-VL](https://arxiv.org/abs/2502.13923). Groups of 4 vision tokens are concatenated and passed to a two-layer MLP. This projects each group to a single embedding of the LLM’s dimension.
 
-## BLIP
+### BLIP
 
 BLIP-2 ([Li et al. 2023](https://arxiv.org/abs/2301.12597)) uses a Querying Transformer or Q-Former as an adapter. These architectures are similar to Flamingo in that they keep the vision encoder and text decoder frozen. However, BLIP is actually an early fusion architecture.
 
@@ -178,11 +178,11 @@ This is trained in two stages. In stage 1, three losses are optimized: Image-Tex
 
 In Stage 2, they connect the Q-Former to a frozen LLM, by concatenating the visual outputs to the LLM’s inputs. The text component of the Q-Former is discarded. This is finetuned to generate text.
 
-## Cross Attention Mid Fusion
+### Cross Attention Mid Fusion
 
 The cross attention adapter uses attention to map embeddings to the input of the language model. An alternative design would be to add cross attention to the transformer blocks of the language model. These methods aren’t as popular as early fusion but are worth exploring.
 
-### [Flamingo](https://arxiv.org/abs/2204.14198)
+#### [Flamingo](https://arxiv.org/abs/2204.14198)
 
 [Alayrac et al. 2022](https://arxiv.org/abs/2204.14198) introduce the Flamingo VLM architecture. It keeps the vision encoder and LLM parameters frozen but adds perceiver resamplers and gated cross-attention dense blocks. Since the LLM parameters are frozen, this method has no effect on the text only performance of the model and we can easily recover the text only LLM by deleting these additional modules.
 
@@ -196,7 +196,7 @@ The gated cross attention dense layers are similar to the cross attention layers
 
 While architecturally interesting, Flamingo's approach has been superseded by simpler early fusion methods in modern VLMs. Generally, we don’t want to separate the vision and language parameters of our models. We want foundation models that are natively multimodal.
 
-### [LLaMA](https://arxiv.org/abs/2407.21783)
+#### [LLaMA](https://arxiv.org/abs/2407.21783)
 
 LLaMA 3.2 uses a ViT encoder trained with a contrastive objective for visual understanding. However, they discovered that the contrastive objective doesn't preserve fine-grained localization information. To address this, they extract features from multiple layers (4th, 8th, 16th, 24th, and 31st) of the encoder.
 
@@ -206,11 +206,11 @@ The language decoder incorporates cross attention for images in every fourth tra
 
 LLaMA 3's architecture is distinctive for using a mid fusion approach, setting it apart from most other models. This approach was necessary because LLaMA 3 was [originally](https://ai.meta.com/blog/meta-llama-3/) developed as a text-only model, and mid fusion is often required when adapting text-only models to handle images. However, with [LLaMA 4](https://ai.meta.com/blog/llama-4-multimodal-intelligence/), Meta transitioned to an early fusion [MLP adapter](https://github.com/huggingface/transformers/blob/main/src/transformers/models/llama4/modeling_llama4.py#L700) approach, which they market as "native multimodality." For early fusion to work effectively, the model must be trained end-to-end from early in the training process.
 
-# Training Recipes
+## Training Recipes
 
 LLMs undergo training through a progressive multistep pipeline. For text-only LLMs, we usually have the following stages: pretraining → supervised fine-tuning (SFT) → reinforcement learning (RL). Let's examine how visual capabilities are integrated into these training pipelines.
 
-### [**LLaVA**](https://arxiv.org/pdf/2304.08485)
+#### [**LLaVA**](https://arxiv.org/pdf/2304.08485)
 
 The training recipe of [LLaVA](https://arxiv.org/pdf/2304.08485) has two stages. The first stage involves pretraining the model on 595k image-text pairs filtered from the [CC3M](https://research.google/blog/conceptual-captions-a-new-dataset-and-challenge-for-image-captioning/) image pair dataset. The goal is to align visual and language representations. Only the MLP projector is unfrozen in this stage. The model is prompted to generate a brief description of the image, with a randomly sampled question (ex: “Summarize the visual content of the image.”, Appendix E). This prompt is generic and doesn’t consider the content of the image-text pair, however at this stage we only need to train the adapter.
 
@@ -218,7 +218,7 @@ In stage 2, the LLM and projector are unfrozen while the vision encoder stays fr
 
 To guide GPT-4's generation, the authors manually designed seed examples for three data types. Conversations create multi-turn dialogues with simple questions and answers about details in the image such as object types, counting, locations, and spatial relationships. Detailed descriptions generate comprehensive scene descriptions that describe each object in the image. Complex reasoning involves more complex questions that require multiple steps to arrive at an answer. These seed examples were the only human annotations needed and enabled GPT-4 to generate thousands of similar examples through in-context learning.
 
-### [Qwen-VL](https://arxiv.org/abs/2308.12966)
+#### [Qwen-VL](https://arxiv.org/abs/2308.12966)
 
 In the pretraining stage, both the vision encoder and the adapter are unfrozen. Qwen trains at a much larger scale than LLaVA, using 5 billion image-text pairs. They initially pretrain at a lower resolution and then switch to higher resolution images for subsequent stages.
 
@@ -236,7 +236,7 @@ In the final stage, the model is finetuned specifically for improved instruction
 
 They also show that this VLM training slightly reduces the text only performance of the LLM. This may be why VLMs are often released separately from the base text models.
 
-### [DeepSeek-VL](https://arxiv.org/abs/2403.05525)
+#### [DeepSeek-VL](https://arxiv.org/abs/2403.05525)
 
 The same pattern is used in [DeepSeek-VL](https://arxiv.org/abs/2403.05525), except the vision encoder is not frozen during the SFT stage.
 
@@ -244,7 +244,7 @@ The same pattern is used in [DeepSeek-VL](https://arxiv.org/abs/2403.05525), exc
 
 In [DeepSeek-VL2](https://arxiv.org/abs/2412.10302), they introduce a dynamic tiling strategy to enable dynamic resolution. The same training stages are applied but with scaled up and improved datasets.
 
-### [Kimi-VL](https://arxiv.org/abs/2504.07491)
+#### [Kimi-VL](https://arxiv.org/abs/2504.07491)
 
 Kimi-VL follows a strategy similar to Qwen2.5-VL. They pretrain MoonVIT, a dynamic resolution vision encoder. Both the Qwen2.5-VL and Kimi-VL vision encoders are trained using SigLIP and captioning losses, similar to CoCa. Unlike approaches that freeze certain components, Kimi-VL trains all parameters during each stage.
 
@@ -256,7 +256,7 @@ During joint pretraining, the VLM trains on both image-text pairs and text-only 
 
 Despite variations in training pipelines, these models share common patterns. They all use multi-stage pretraining, with each progressive stage processing fewer examples but incorporating higher image resolution, longer context length, and improved data quality.
 
-# Video
+## Video
 
 We have focused on image inputs but VLMs can also be developed to understand video inputs. Rather than extracting tokens for a single image, you can process each frame separately and concatenate the tokens. Audio tokens can be processed separately and then interleaved/concatenated with the frame tokens.
 
@@ -272,7 +272,7 @@ There are more sophisticated methods that allow for a more dynamic compression t
 
 RLT is a simple heuristic-based method of video token compression. There are also model based approaches for this.
 
-# Conclusion
+## Conclusion
 
 When I first started working on ML, it seemed like computer vision and natural language processing were parallel and equally important fields. There was some knowledge transfer, but they were fairly independent, both in training methods and model architectures. Transformers were invented for NLP but were soon applied to other data modalities including vision. More recently, LLMs have been dominating the field of AI. As these models have become more multimodal, it seems like other domains are getting absorbed into LLM research. While computer vision remains an active area of research, a large portion of the field is focused on improving the visual capabilities of LLMs.
 

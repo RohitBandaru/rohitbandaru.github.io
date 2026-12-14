@@ -14,7 +14,7 @@ Machine learning performance depends on the dataset that it is trained on. Datas
 Say you train a model to detect dogs in outdoor settings like public parks. It may perform very well on test images of dogs in outdoor places. However, that model may not function well when trying to detect dogs indoors, although the task itself is identical. This is a problem because the background of the image should not matter since you are just trying to detect dogs.
 We will explore four different research papers that address this problem.
 
-# Vocabulary
+## Vocabulary
 
 There are two datasets: a source dataset and a target dataset. The dataset that the model is trained on is the source dataset. The target dataset is the one that it will be tested on.
 
@@ -26,7 +26,7 @@ Unsupervised domain adaptation is the most commonly studied problem, as it has t
 
 These methods can be applied to many ML problems. However, a common application is image classification. I will focus on image classification on two common benchmark datasets: MNIST and SVHN. A model trained on handwritten digits (MNIST) often performs poorly on printed house number digits (SVHN).
 
-# Adversarial Methods
+## Adversarial Methods
 
 The most common approaches to the domain adaptation method follow an adversarial approach. For some context, I would suggest reading about [Generative Adversarial Networks (GANs)](https://towardsdatascience.com/understanding-generative-adversarial-networks-gans-cd6e4651a29).
 
@@ -38,7 +38,7 @@ There are many approaches to this with different training methods, architectures
 
 The key difference between the many algorithms is what the discriminator is and how it is trained. In simple cases, it is just an additional loss term. For example, maximum mean discrepancy (MMD) measures the difference between the encodings of the source and target datasets. Training the networks while minimizing the discrepancy can reduce domain shift. This may be useful for simple DA problems but does not work well for larger disparities.
 
-## [ADDA](https://arxiv.org/abs/1702.05464)
+### [ADDA](https://arxiv.org/abs/1702.05464)
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/domain_adaptation/adda.png" caption="The steps of ADDA" alt="The steps of ADDA" source="https://arxiv.org/abs/1702.05464"%}
 
@@ -50,18 +50,18 @@ Adversarial Discriminative Domain Adaptation (ADDA) applies a simple approach to
 
 One major shortcoming of this approach is that the classification performance can be lost or forgotten in the adaptation step. This is because the labels are not used in this step.
 
-## [DANN](https://arxiv.org/abs/1505.07818)
+### [DANN](https://arxiv.org/abs/1505.07818)
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/domain_adaptation/dann.png" caption="DANN" alt="DANN" source="https://arxiv.org/abs/1505.07818"%}
 Domain-Adversarial Training of Neural Networks (DANN) is very similar to ADDA. Rather than have a separate adaptation step, the domain discriminator is trained alongside the classier. A gradient reversal layer is used because the domain discriminator and the classier have adversarial loss functions. This allows classification and discrimination to be trained together and avoid the network from forgetting the task.
 
-# Image Translation
+## Image Translation
 
 Another approach to addressing the domain gap is to convert examples from one domain to another. An example of this is transforming street-view digits (SVHN) to look like handwritten MNIST (digits). After this translation, you can apply an MNIST trained image classifier. The architectures are more complex because, in addition to the main task (image classification), the networks must translate images to and from the source and target domains.
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/domain_adaptation/translation.png" description="Example of translating a street view image (SVHN) to a handwritten image (MNIST)" alt="SVHN DA"%}
 
-## [Image to Image translation](https://arxiv.org/abs/1712.00479)
+### [Image to Image translation](https://arxiv.org/abs/1712.00479)
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/domain_adaptation/i2i.png" description="I2I network and losses" alt="I2I" source="https://arxiv.org/abs/1712.00479"%}
 
@@ -81,7 +81,7 @@ The network is trained on a weighted combination of six different losses. The pa
 
 6. Qtrc is similar to Qcyc, but instead of decoding back into the original domain, the encoding is classified. Unlike Qcyc, this is not symmetric since it involves labels. An image from the source domain is translated into the target domain and then classified.
 
-## [CyCADA](https://arxiv.org/abs/1711.03213)
+### [CyCADA](https://arxiv.org/abs/1711.03213)
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/domain_adaptation/cycada.png" description="CyCADA networks and losses" alt="CyCADA" source="https://arxiv.org/abs/1711.03213"%}
 
@@ -95,7 +95,7 @@ A GAN loss is then applied to the images and features (from fT) for the translat
 
 Finally, a task loss is applied to the translated images. This applies the task to the original target images.
 
-# Other Domains
+## Other Domains
 
 Image classification is the primary problem used to benchmark domain adaptation methods. However, domain adaptation can also be applied to other computer vision problems, such as image segmentation. It can also be applied in different research areas, such as natural language processing (NLP).
 
@@ -103,11 +103,11 @@ One particularly interesting application of domain adaptation is self-driving ca
 
 There are also many variants to the problem, including few-shot domain adaptation, domain generalization, and multiclass domain adaptation.
 
-# Conclusion
+## Conclusion
 
 There are several approaches to domain adaptation but they often share some common characteristics. Adversarial learning with a domain discrimination network is common. There is also a lot of work using image to image translation with a cycle consistency loss. Apply domain adaptation to new problems will likely involve some combination of these components.
 
-# References
+## References
 
 [1] Long, Mingsheng, et al. "Learning transferable features with deep adaptation networks." International conference on machine learning. PMLR, 2015.
 

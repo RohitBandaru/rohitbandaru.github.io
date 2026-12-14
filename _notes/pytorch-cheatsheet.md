@@ -13,9 +13,9 @@ This assumes prior experience with PyTorch or related frameworks. The content is
 
 AI was heavily involved in some sections. However, AI still doesn't have a strong understanding of niche PyTorch behaviors, so I have had to make many corrections. I welcome any feedback about inaccuracies or suggestions for general improvements.
 
-# Tensor Creation
+## Tensor Creation
 
-### Tensor Creation Methods
+#### Tensor Creation Methods
 
 ```python
 # Basic tensor creation
@@ -51,7 +51,7 @@ torch.eye(3)  # identity matrix
 torch.diag(torch.tensor([1, 2, 3]))  # diagonal matrix
 ```
 
-### Tensor Data Types
+#### Tensor Data Types
 
 ```python
 # Common data types
@@ -80,7 +80,7 @@ x.dtype
 x.is_floating_point()
 ```
 
-### Random Number Generation and Seeding
+#### Random Number Generation and Seeding
 
 ```python
 # Set seed for reproducibility
@@ -99,7 +99,7 @@ torch.exponential(torch.ones(2, 3)) # Exponential distribution
 torch.poisson(torch.ones(2, 3)) # Poisson distribution
 ```
 
-### Device Management
+#### Device Management
 
 ```python
 # Check device availability
@@ -130,9 +130,9 @@ if torch.cuda.device_count() > 1:
 
 ---
 
-# Tensor Fundamentals
+## Tensor Fundamentals
 
-## Broadcasting Semantics
+### Broadcasting Semantics
 
 Broadcasting allows operations between tensors of different shapes by automatically expanding dimensions.
 
@@ -179,7 +179,7 @@ result = matrix + vector    # vector broadcasts across rows
 D = A.expand(3, 4) + B.expand(3, 4)
 ```
 
-### Tensor Expansion
+#### Tensor Expansion
 
 PyTorch provides built-in operations for repeating tensors, which allows for more explicit implementation of broadcasting.
 
@@ -219,13 +219,13 @@ tiled = torch.tile(x, (2, 3))  # shape: (2, 12)
 # [1,2,3,4] repeated 3 row-wise and 2 times column wise
 ```
 
-## Indexing and Slicing
+### Indexing and Slicing
 
 PyTorch does not have good documentation on indexing, but it is mostly similar to NumPy: [https://numpy.org/devdocs//user/basics.indexing.html](https://numpy.org/devdocs//user/basics.indexing.html)
 
 [https://www.tensorflow.org/guide/basics](https://www.tensorflow.org/guide/basics)
 
-### **Basic Indexing**
+#### **Basic Indexing**
 
 - Slicing with a range keeps the dimension
 - Scalar index removes the dimension
@@ -265,7 +265,7 @@ tensor.storage_offset()  # 0 - starts at storage[0]
 view.storage_offset()    # 1 - starts at storage[1]
 ```
 
-### **Advanced Indexing**
+#### **Advanced Indexing**
 
 These methods generate **copies** of the data instead of views. In some applications, this can cause additional memory usage.
 
@@ -533,7 +533,7 @@ dest_max.scatter_reduce_(1, index, src, reduce='amax')
 
 The reduction operation is performed in the order of the source elements. This means that for operations like max/min, the last value written to an index will be compared with the current value at that position.
 
-### **Ellipsis Indexing**
+#### **Ellipsis Indexing**
 
 Shorthand for “all remaining dimensions”. This can be used for both basic and advanced indexing.
 
@@ -562,7 +562,7 @@ result6 = x[indices, ..., mask]        # shape: (2, 3, 4, 3)
 result7 = x[0, indices, ..., mask]     # shape: (2, 4, 3)
 ```
 
-## **Assignment**
+### **Assignment**
 
 In tensor assignment, the source automatically broadcasts to match the target's shape.
 
@@ -619,7 +619,7 @@ x[idx, :] = torch.randn((2, 3)) # RuntimeError: Index put requires the source an
 x[idx, :] = torch.randn((2, 3)).int()
 ```
 
-## Strategies
+### Strategies
 
 These are different common types of advanced operations that serve as case studies to how advanced indexing can work.
 
@@ -794,7 +794,7 @@ windows_index = x[indices]  # shape: (4, 3)
 
 ---
 
-### Matrix Operations
+#### Matrix Operations
 
 | Operation            | Syntax            | Dimensions     | Broadcasting | Use Case                               |
 | -------------------- | ----------------- | -------------- | ------------ | -------------------------------------- |
@@ -821,7 +821,7 @@ final_result = result.permute(0, 2, 3, 1)  # [3, 4, 7, 6]
 result = torch.einsum('abcd,de->abce', A, B)  # [3, 4, 7, 6]
 ```
 
-### Common Tensor Functions
+#### Common Tensor Functions
 
 **Shape Manipulation:**
 
@@ -908,7 +908,7 @@ indices = torch.where(condition)  # Returns tuple of indices
 selected = x[indices]  # Select values at those indices
 ```
 
-### Folding and Unfolding Operations
+#### Folding and Unfolding Operations
 
 ```python
 # Unfold - Splits dimension into multiple dimensions
@@ -932,7 +932,7 @@ signal = torch.arange(10)
 windows = signal.unfold(0, size=3, step=1)  # Overlapping windows of size 3
 ```
 
-### Multiple Dimension Operations
+#### Multiple Dimension Operations
 
 **Dimension Support by Operation Type:**
 
@@ -990,11 +990,11 @@ argmin = torch.argmin(x, dim=2)        # Indices of minimum values
 
 ---
 
-# Einsum / Einops
+## Einsum / Einops
 
 The PyTorch einsum operation and the more general Einops library are very powerful tools that have been becoming popular recently.
 
-## Einsum
+### Einsum
 
 Einstein notation has gotten very popular with transformers. Attention is much cleaner to implement with these operations, especially variants like multi head or group query attention.
 
@@ -1105,7 +1105,7 @@ output = torch.einsum('bshS,bSkd->bshd', attn_weights, v_reshaped)
 output = output.reshape(batch_size, seq_len, d_model)
 ```
 
-## Einops
+### Einops
 
 The [Einops](https://einops.rocks/) is a popular Python package that implements more operations with einstein notation.
 
@@ -1113,7 +1113,7 @@ There are a few important advantages
 
 1. dimension names can be multiple characters which helps readability (”heads” instead of “h”)
 
-### Rearrange
+#### Rearrange
 
 ```python
 b, c, h, w = 12, 3, 96, 96
@@ -1170,7 +1170,7 @@ Rearrange("b three h w -> three b h w")
 
 ```
 
-### Reduce
+#### Reduce
 
 ```python
 b, c, h, w = 12, 3, 96, 96
@@ -1195,7 +1195,7 @@ from einops.layers.torch import Reduce
 Reduce("b c (h 2) (w 2) -> b c h w", "max")
 ```
 
-### Repeat
+#### Repeat
 
 ```python
 b, c, h, w = 12, 3, 96, 96
@@ -1209,7 +1209,7 @@ repeat(x, 'b c h w -> b (2 c) h w') # repeat the whole dimension
 repeat(x, 'b c h w -> b (c 2) h w') # repeat each position
 ```
 
-### Einsum
+#### Einsum
 
 Einops proves an einsum function that provides the benefits of the other functions.
 
@@ -1284,7 +1284,7 @@ output_gqa_einops = einsum(
 )
 ```
 
-### Other Operations
+#### Other Operations
 
 ```python
 from einops import asnumpy
@@ -1296,7 +1296,7 @@ parse_shape(tensor, 'b c _ _') # _ skips the dims
 # {'batch': 10, 'c': 32}
 ```
 
-### EinMix
+#### EinMix
 
 EinMix provides a way to apply transformations to specific dimensions of tensors using the Einstein notation. It's essentially a way to apply linear layers to specific dimensions of your tensor. It offers far more flexibility than default Linear layers.
 
@@ -1335,7 +1335,7 @@ head_transform = EinMix(
 y = head_transform(x)  # shape: [32, 20, 8, 64]
 ```
 
-### Pack / Unpack
+#### Pack / Unpack
 
 Previous operations required knowing all of the dimensions of the tensors. The pack and unpack operations also combining and splitting tensors with variable dimensions.
 
@@ -1364,9 +1364,9 @@ def universal_predict(inputs):
 
 ---
 
-# Model Creation
+## Model Creation
 
-### Common Neural Network Layers
+#### Common Neural Network Layers
 
 ```python
 # Linear layers
@@ -1413,7 +1413,7 @@ nn.Swish()  # or nn.SiLU()
 nn.Dropout(p=0.5)
 ```
 
-### Custom Modules and Layers
+#### Custom Modules and Layers
 
 ```python
 import torch.nn as nn
@@ -1514,7 +1514,7 @@ print("CustomLinear parameters:", list(linear.named_parameters()))
 print("FlexibleNet modules:", list(flexible.named_modules()))
 ```
 
-### Weight Initialization
+#### Weight Initialization
 
 ```python
 # Common initialization methods
@@ -1552,7 +1552,7 @@ nn.init.kaiming_normal_(tensor)
 nn.init.orthogonal_(tensor)
 ```
 
-### Module vs Functional Interface
+#### Module vs Functional Interface
 
 **Module Interface (`torch.nn.Module`):**
 
@@ -1570,7 +1570,7 @@ nn.init.orthogonal_(tensor)
 - Does not track state or integrate with model serialization
 - Often used inside `forward()` for fine-grained control
 
-### Loss Functions
+#### Loss Functions
 
 ```python
 # Common loss functions
@@ -1582,7 +1582,7 @@ criterion = nn.BCEWithLogitsLoss()
 loss = criterion(output, target)
 ```
 
-### Optimization Functions
+#### Optimization Functions
 
 ```python
 # Basic optimizer setup
@@ -1595,7 +1595,7 @@ loss.backward()         # Compute gradients
 optimizer.step()        # Update weights
 ```
 
-### Basic Gradient Operations
+#### Basic Gradient Operations
 
 ```python
 # Gradient computation
@@ -1617,7 +1617,7 @@ with torch.no_grad():
 
 ---
 
-# Training and Evaluation
+## Training and Evaluation
 
 ```python
 # Basic training loop
@@ -1721,9 +1721,9 @@ def generate_rnn(model, tokenizer, prompt, max_length=50, temperature=1.0,
 
 ---
 
-# Data Handling
+## Data Handling
 
-### Datasets and DataLoaders
+#### Datasets and DataLoaders
 
 **Dataset:**
 
@@ -1737,7 +1737,7 @@ def generate_rnn(model, tokenizer, prompt, max_length=50, temperature=1.0,
 - Controls batch size, sampling strategy, and worker processes
 - Returns batches of samples as tensors
 
-### Creating Custom Datasets
+#### Creating Custom Datasets
 
 ```python
 from torch.utils.data import Dataset
@@ -1758,7 +1758,7 @@ class MyDataset(Dataset):
 
 ```
 
-### Using DataLoader
+#### Using DataLoader
 
 ```python
 from torch.utils.data import DataLoader
@@ -1780,7 +1780,7 @@ for batch in dataloader:
 
 ```
 
-### Data Transforms and Augmentation
+#### Data Transforms and Augmentation
 
 ```python
 from torchvision import transforms
@@ -1814,7 +1814,7 @@ transformed_data = transform(image)
 
 ```
 
-### Advanced Dataset Patterns
+#### Advanced Dataset Patterns
 
 ```python
 # Dataset for image classification
@@ -1880,9 +1880,9 @@ dataloader = DataLoader(dataset, batch_size=32, collate_fn=collate_fn)
 
 ---
 
-# Model Management
+## Model Management
 
-### Saving and Loading Models
+#### Saving and Loading Models
 
 ```python
 # Save/load entire model (not recommended for production)
@@ -1923,7 +1923,7 @@ model_dict.update(pretrained_dict)
 model.load_state_dict(model_dict)
 ```
 
-### Model Modes and Evaluation
+#### Model Modes and Evaluation
 
 ```python
 # Training vs evaluation modes
@@ -1956,9 +1956,9 @@ for param in model.classifier.parameters():
 
 ---
 
-# Advanced Modeling
+## Advanced Modeling
 
-### Learning Rate Scheduling
+#### Learning Rate Scheduling
 
 ```python
 from torch.optim.lr_scheduler import *
@@ -1990,7 +1990,7 @@ optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 scheduler = CustomScheduler(optimizer, total_epochs=100)
 ```
 
-### Custom Autograd Functions
+#### Custom Autograd Functions
 
 ```python
 # Define custom autograd function
@@ -2038,7 +2038,7 @@ class LinearFunction(torch.autograd.Function):
         return grad_input, grad_weight, grad_bias
 ```
 
-### Mixed Precision Training
+#### Mixed Precision Training
 
 ```python
 from torch.cuda.amp import autocast, GradScaler
@@ -2063,7 +2063,7 @@ for epoch in range(num_epochs):
         scaler.update()
 ```
 
-### Advanced Gradient Operations
+#### Advanced Gradient Operations
 
 ```python
 # Gradient clipping
@@ -2117,9 +2117,9 @@ for name, param in model.named_parameters():
 
 ---
 
-# Memory and Performance
+## Memory and Performance
 
-### In-Place vs Out-of-Place Operations
+#### In-Place vs Out-of-Place Operations
 
 | Aspect       | In-Place Operations                     | Out-of-Place Operations       |
 | ------------ | --------------------------------------- | ----------------------------- |
@@ -2146,7 +2146,7 @@ a.add_(5)       # a = [11, 12, 13]
 - Error: "a leaf Variable that requires grad has been used in an in-place operation"
 - Use in-place operations for memory-efficient inference
 
-### Memory Layout Operations
+#### Memory Layout Operations
 
 | Operation       | Memory Copy | Contiguity Requirement | Memory Layout                          | Use Case                       |
 | --------------- | ----------- | ---------------------- | -------------------------------------- | ------------------------------ |
@@ -2155,7 +2155,7 @@ a.add_(5)       # a = [11, 12, 13]
 | **permute()**   | No          | No                     | Shares storage, changes stride         | Reordering dimensions          |
 | **transpose()** | No          | No                     | Shares storage, swaps dimensions       | Special case of permute        |
 
-### Tensor Management Operations
+#### Tensor Management Operations
 
 | Operation           | Type     | Purpose                         | Returns New Tensor | Memory Copy |
 | ------------------- | -------- | ------------------------------- | ------------------ | ----------- |
@@ -2177,7 +2177,7 @@ long_tensor = x.long()
 
 ```
 
-### In-Place Indexing Operations
+#### In-Place Indexing Operations
 
 ```python
 # index_add_ - Adds values at specified indices
@@ -2204,9 +2204,9 @@ target.scatter_add_(1, indices, values)
 
 ---
 
-# Debugging and Optimization
+## Debugging and Optimization
 
-### Memory Management
+#### Memory Management
 
 ```python
 # CUDA memory management
@@ -2243,7 +2243,7 @@ class MemoryEfficientBlock(nn.Module):
 
 ```
 
-### Performance Profiling
+#### Performance Profiling
 
 ```python
 # Basic profiling
@@ -2284,7 +2284,7 @@ print(f"GPU execution time: {elapsed_time:.4f} ms")
 
 ```
 
-### Common Debugging Techniques
+#### Common Debugging Techniques
 
 ```python
 # Check for NaN values
@@ -2365,7 +2365,7 @@ torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 ```
 
-### Error Handling
+#### Error Handling
 
 ```python
 # Common error patterns and solutions
@@ -2436,9 +2436,9 @@ class RobustTraining:
 
 ---
 
-## Resources
+### Resources
 
-### Practice and Learning
+#### Practice and Learning
 
 - [Tensor Puzzles](https://colab.research.google.com/github/srush/Tensor-Puzzles/blob/main/Tensor%20Puzzlers.ipynb) - Tests broadcasting
 - [Deep ML](https://www.deep-ml.com/) - ML coding practice

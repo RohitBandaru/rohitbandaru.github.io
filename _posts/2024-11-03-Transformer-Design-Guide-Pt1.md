@@ -21,7 +21,7 @@ This blog post will be in two parts:
 
 **[Part 2](/blog/Transformer-Design-Guide-Pt2/) will cover recent advancements that have further advanced the capabilities of transformers.** The original transformer architecture is robust and versatile and has led to many successful applications. However, in recent years with the surge in investment into transformers / LLMs, we have seen many useful advances. These impart new capabilities such as longer context length, faster training, and more efficient inference. This is a guide to designing modern transformer architectures for any use case.
 
-# Transformer Architecture
+## Transformer Architecture
 
 [Attention Is All You Need](https://arxiv.org/abs/1706.03762) introduced the transformer architecture in 2017 specifically for machine translation. Since then, architectures derived from this have been used not only for various NLP tasks but also for other modalities such as vision, audio, and time series. We'll take a modality-agnostic approach. As we explore each component, we'll focus on how to design it for different modalities and use cases. For instance, position embeddings might be designed differently for text than for images.
 
@@ -37,7 +37,7 @@ The transformer architecture can be understood as 3 steps.
 2. Transformer blocks (Bulk of the computation)
 3. Output processing (Using the output embeddings of the transformer to perform a task and train the model)
 
-# Input Processing
+## Input Processing
 
 The input to the transformer is an unordered set of embeddings. These embeddings are high dimension vectors of floating point values that represent a part of the input. We refer to input processing as the steps taken to compute these embeddings. Input processing changes the most between modalities.
 
@@ -48,7 +48,7 @@ The general pattern for input processing is as follows
 
 The output of these two steps is a set of embeddings that represent the raw input in a way the transformer architecture can process.
 
-## Image Processing
+### Image Processing
 
 Transformers for images were introduced in the [ViT](https://arxiv.org/abs/2010.11929) paper. The input image is processed in two steps:
 
@@ -58,7 +58,7 @@ Transformers for images were introduced in the [ViT](https://arxiv.org/abs/2010.
 The result is a set of embeddings that can be processed by the transformer.
 {% include figure.liquid loading="lazy" path="assets/img/blog/transformer_pt1/vit_input.png" caption="" alt="Image Tokenization"%}
 
-## Text Tokenizer
+### Text Tokenizer
 
 Text is represented as a sequence of characters or bytes. Unlike images, text isn’t inherently numerical data that can be directly transformed into embeddings. Text is processed by tokenization, which is mapping it to a sequence of discrete tokens. Tokenizers create a vocabulary, which is mapping of all possible tokens to vocab indices. These indices are used to retrieve a learned embedding from a table. Text input processing involves two steps: tokenization and embedding lookup.
 
@@ -78,7 +78,7 @@ The ideal approach considers several factors:
 
 In practice, finding the right balance often involves a compromise between character-level and word-level tokenization. Techniques like subword tokenization (splitting words into smaller meaningful units) can offer a middle ground, achieving a balance between sequence length, vocabulary size, and capturing text information effectively.
 
-### Byte Pair Encoding (BPE)
+#### Byte Pair Encoding (BPE)
 
 The most common approach to implementing sub-word tokenization is Byte Pair Encoding (BPE).
 
@@ -99,7 +99,7 @@ Once we have a trained tokenizer, we use it to map input text to token indices. 
 
 See this [video](https://www.youtube.com/watch?v=zduSFxRajkE&t=24s&ab_channel=AndrejKarpathy) by Andrej Karpathy for a deep dive into text tokenizers.
 
-## Audio and Other Modalities
+### Audio and Other Modalities
 
 Like images, audio is a continuous data modality. A popular method of tokenizing audio is to generate a spectrogram using a Fourier Transform. This creates an image that can be tokenized in the same way as images in ViT. The [AST: Audio Spectrogram Transformer](https://arxiv.org/abs/2104.01778) paper does exactly this.
 {% include figure.liquid loading="lazy" path="assets/img/blog/transformer_pt1/audio_input.png" caption="Audio tokenization from AST" alt="Audio tokenization from AST" source="https://arxiv.org/abs/2104.01778" class="image-fluid mx-auto d-block" width=400 %}
@@ -108,7 +108,7 @@ This paper uses a 2D position embedding so they can warmstart from a ViT model. 
 
 We have covered the basic methods for tokenizing text and continuous data domains, however, there is a lot of research covering alternative methods. This includes vector quantization which generates discrete tokens from continuous data modalities.
 
-# Position Embedding
+## Position Embedding
 
 The transformer takes a set of tokens as input. However, many inputs are better represented as sequences, such as text and audio Where a token occurs in the sequence is a crucial piece of information. Position embeddings can be added to the token embeddings to encode the position of the token in the sequence. Although the input is still a set, we are not losing the information of the order of the tokens within the input sequence. Position embeddings implicitly turn the transformer from a set processing architecture to a sequence processing one.
 
@@ -126,11 +126,11 @@ These embeddings are added to the input token embeddings. This assumes that the 
 
 For language, 1D position encodings are used. These embeddings should be designed to fit the data. For example, in images, the position embedding is 2 dimensional. For videos, an additional time dimension can be added. The embedding can be designed in any way to encode the structure of the data.
 
-# Transformer Blocks
+## Transformer Blocks
 
 The transformer blocks are where the bulk of the computation takes place. We will first go through the components needed to build these blocks, and then put them together.
 
-## Attention
+### Attention
 
 The core component of the Transformer architecture, as highlighted in the title "Attention Is All You Need," is Attention. This concept predates transformers in Natural Language Processing (NLP). The fundamental equation for attention is:
 
@@ -154,7 +154,7 @@ A softmax is applied to each row or column, creating a weight vector for each to
 
 Self-attention is like a fully connected neural network layer in that information from all tokens can propagate to other tokens. However, self-attention has the benefit of supporting variable length input.
 
-## Cross-Attention
+### Cross-Attention
 
 Self-attention is a mechanism where queries, keys, and values all derive from the same set of input embeddings. In contrast, cross-attention operates on two distinct sets of embeddings, which can have different lengths. The queries come from one set, while the keys and values come from another.
 
@@ -162,14 +162,14 @@ In cross-attention, the attention matrix $$QK^T$$ is of shape $$(N_Q, N_K)$$ . $
 
 Cross-attention is particularly relevant for machine translation. In this context, the keys and values come from the source language text, while the queries come from the target language. As the model generates the translation, it attends to the set of tokens from the source language, allowing it to draw information from the original text throughout the translation process.
 
-## Masked Self-Attention
+### Masked Self-Attention
 
 The transformer decoder uses causal masking. The decoder is trained to predict the next token. This task becomes trivial if the next token and all future tokens are visible, as in full self-attention. Causal masking constrains the attention operation to only look at tokens to the left, making the decoder auto-regressive (meaning each output depends only on previous outputs). This one-way flow of information is essential for generating sequences one token at a time.
 {% include figure.liquid loading="lazy" path="assets/img/blog/transformer_pt1/masked_attention.png" caption="Example of a masked attention matrix" alt="Example of a masked attention matrix" %}
 
 Masking is applied on the $$QK^T$$ matrix. Masked indices are set to $$-\infty$$, this causes the softmax function to assign zero weight to these tokens. In many implementations of attention, the mask can be customized by passing in a Boolean matrix.
 
-## Multi-Head Attention
+### Multi-Head Attention
 
 Multi-head attention (MHA) is a way to increase the expressivity of the attention operator. It is essentially running multiple attention operations in parallel and concatenating the output. This improves expressivity because each head is free to attend to different tokens.
 {% include figure.liquid loading="lazy" path="assets/img/blog/transformer_pt1/mha.png" caption="Multi-Head Attention" alt="Multi-Head Attention" source="https://arxiv.org/abs/1706.03762" width=300 class="image-fluid mx-auto d-block" %}
@@ -184,7 +184,7 @@ The output projection, which is a linear layer $$W^O$$, learns to combine the ou
 
 Multi-head attention (MHA) effectively divides the softmax operation into separate parts. Each head has a fixed amount of attention weight to distribute among different value functions. This multi-headed approach allows for more complex token interactions. One of the advantages of the attention mechanism is its interpretability. For each head, it's possible to examine which tokens are attending to which other tokens, providing insight into the model's internal workings.
 
-## Normalization
+### Normalization
 
 In transformer architectures, layer normalization is typically used. Unlike batch normalization, the values are independent of other items in the batch. This is because batch-wide statistics aren't used. Layer Normalization was [introduced](https://arxiv.org/abs/1607.06450) just a year prior to transformers.
 
@@ -200,7 +200,7 @@ Layer norm is effective for multiple reasons. Since batch statistics aren't used
 
 In [Attention Is All You Need](https://arxiv.org/abs/1706.03762), the layer normalization occurs after each attention and feed-forward layer (Post-LN architecture). However, it is now more popular to put the layer normalization before these layers (Pre-LN architecture). This [paper](https://arxiv.org/abs/2002.04745) from 2020 shows that the Pre-LN architecture generally performs better. This is the only fundamental change to the original transformer architecture.
 
-## Feed-Forward
+### Feed-Forward
 
 After each attention layer, a small feed forward neural network processes each token embedding. This is a position-wise operation. In the original paper, this is a two layer network with a ReLU activation after the first layer. The first layer outputs a dimension $$d_{ff}=2048$$. The second layer projects these embeddings back to the original token embedding dimension $$d_{model}=512$$. The first layer is set to the 4x the size of the token embedding. This multiplier is arbitrary but is considered to be an effective value given the efficiency tradeoff.
 {% include figure.liquid loading="lazy" path="assets/img/blog/transformer_pt1/feed_forward.png" caption="Feed Forward Layer" alt="Feed Forward Layer" width=200 class="image-fluid mx-auto d-block"%}
@@ -213,16 +213,16 @@ The feed forward layers contain the bulk of the transformer’s parameters, whil
 
 This [paper](https://arxiv.org/abs/2012.14913) by Geva et al. argues that the feed forward layers act as key value memories. The high parameter counts of these layers enable the model to store rich information about the data they are trained on. Models like GPT-4 may not have their impressive world knowledge without the storage capacity of the feed forward layer. The transformer is a powerful architecture due to its balance of computational complexity and high parameterization.
 
-## Blocks
+### Blocks
 
 Now that we have covered each component, we can describe the transformer blocks. There are three main types of transformer blocks: encoder, decoder with cross-attention, and decoder without cross-attention. These blocks can be repeated any number of times.
 
-### Encoder Block
+#### Encoder Block
 
 The encoder block maps a set of embeddings to another set of embeddings. It uses full self-attention, so each token can attend to all other tokens.
 {% include figure.liquid loading="lazy" path="assets/img/blog/transformer_pt1/encoder_block.png" caption="Encoder Block" alt="Encoder Block" width=200 class="image-fluid mx-auto d-block" %}
 
-## Decoder Block
+### Decoder Block
 
 The decoder block takes in a set of input embeddings but also attends to a set of embeddings from the encoder. The first attention layer processes input embeddings with causal attention. The second attention layer is cross-attention, where the keys and values come from the encoder output. This kind of block is only used in encoder-decoder architectures since it relies on the encoder output embeddings.
 {% include figure.liquid loading="lazy" path="assets/img/blog/transformer_pt1/decoder_cross_attention_block.png" caption="Decoder block with cross-attention" alt="Decoder block with cross-attention" width=300 class="image-fluid mx-auto d-block"%}
@@ -230,11 +230,11 @@ The decoder block takes in a set of input embeddings but also attends to a set o
 The cross-attention block is omitted in decoder-only transformers. This is because there are no encoder tokens to attend to. This block is identical to the encoder block, but the attention is masked.
 {% include figure.liquid loading="lazy" path="assets/img/blog/transformer_pt1/decoder_block.png" caption="Decoder block without cross-attention" alt="Decoder block without cross-attention" width=200 class="image-fluid mx-auto d-block"%}
 
-## Encoder-Only, Decoder-Only, and Encoder-Decoder Architectures
+### Encoder-Only, Decoder-Only, and Encoder-Decoder Architectures
 
 The original transformer paper introduced an encoder-decoder architecture. Since then, encoder-only and decoder-only architectures have gained significant popularity for various use cases. You can even have "encoder-heavy" or "decoder-heavy" architectures where one part of the transformer has more layers than the other. Let's explore the different types of transformer models and their applications.
 
-### Encoder-Decoder
+#### Encoder-Decoder
 
 The encoder-decoder architecture can be viewed as two interconnected transformers. An encoder, which is a stack of encoder blocks, maps a sequence of input embeddings to output embeddings. A stack of decoder blocks with cross-attention then processes these embeddings. The decoder blocks read the final output embeddings from the encoder in the cross-attention layer.
 
@@ -244,7 +244,7 @@ The encoder and decoder can process different types of data. For instance, in sp
 
 This architecture employs cross-attention, whereas encoder-only and decoder-only architectures rely solely on self-attention.
 
-### Encoder-Only
+#### Encoder-Only
 
 Encoder-only transformers, popularized by [BERT](https://arxiv.org/abs/1810.04805), perform a one-to-one mapping of input embeddings to output embeddings. They can't perform sequence-to-sequence modeling unless the input and output sequences have identical lengths.
 {% include figure.liquid loading="lazy" path="assets/img/blog/transformer_pt1/vit.png" caption="ViT Encoder-Only Architecture" alt="ViT Encoder-Only Architecture " source="https://arxiv.org/abs/2010.11929" class="image-fluid mx-auto d-block" width=400%}
@@ -253,7 +253,7 @@ These models excel at scalar prediction tasks, such as classification or regress
 
 Encoder-only models are useful in tasks reducible to token classification. For instance, [BERT](https://arxiv.org/abs/1810.04805)'s evaluation on the Stanford Question Answering Dataset (SQuAD) doesn't generate text answers but identifies the relevant span in the input text. The task becomes classifying which tokens mark the start and end of the answer span. Similarly, Vision Transformer (ViT), another encoder-only architecture, is trained for ImageNet classification.
 
-### Decoder-Only
+#### Decoder-Only
 
 Decoder-only transformers have become the go-to architecture for Large Language Models (LLMs), popularized by OpenAI's [GPT](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) models.
 
@@ -265,13 +265,13 @@ Encoder-decoder models require paired source and target text sequences for train
 
 Decoder-only architectures have surpassed encoder-decoder models in popularity due to their simplicity and versatility. However, encoder-decoder models still offer unique advantages, such as the ability to train on encoder-specific objectives or fine-tune the encoder for downstream tasks.
 
-# Output Processing
+## Output Processing
 
 The architecture of the output processing is simple. There is a final linear layer that maps embeddings of $$d_{model}$$ to the size of the prediction. The output of the linear layer and how it is applied depends on the task the model is trained on.
 
 Transformer models can be trained with different objectives and losses based on the use case and architecture type. We will discuss different types of objectives and how they are used for training. We will also explain how inference works under these objectives.
 
-## Next Token Prediction
+### Next Token Prediction
 
 Encoder-Decoder and Decoder-only transformers are primarily trained on next token prediction. This task involves predicting the subsequent word in a sequence based on the preceding words. The output layer is applied to each embedding, with the output size matching the input vocabulary size. A softmax function then creates a probability distribution over the token vocabulary, from which the next token is sampled.
 
@@ -285,7 +285,7 @@ The paper [Attention Is All You Need](https://arxiv.org/abs/1706.03762) and many
 
 Next token prediction training is highly parallelizable due to teacher forcing. A single forward pass generates predictions and losses for each token in the input. However, inference is an iterative process requiring a forward pass for each generated token.
 
-## Masked Language Modeling
+### Masked Language Modeling
 
 Masked Language Modeling (MLM) is a training objective introduced by [BERT](https://arxiv.org/abs/1810.04805). This method trains encoder-only transformers. MLM training follows these steps:
 
@@ -300,7 +300,7 @@ The intuition behind this technique differs fundamentally from next token predic
 
 MLM is a pretraining method that doesn't yield directly interpretable output. The model can be used for embedding representations, where the output embedding is aggregated and used in another application. The model can also be fine-tuned on a scalar prediction task.
 
-## Scalar Predictions
+### Scalar Predictions
 
 Encoder-only transformers support a wide variety of losses in addition to MLM. While MLM is a per-token objective where outputs are generated from multiple tokens, many objectives require using an output linear layer on a singular embedding to get a single output.
 
@@ -315,6 +315,6 @@ There are multiple ways to achieve this:
 
 Once you have a singular output embedding, it can be processed by the output linear layer, and then any loss function relevant to the objective.
 
-# Conclusion
+## Conclusion
 
 This blog post covered the basic components of early transformers. In [part 2](/blog/Transformer-Design-Guide-Pt2/), we will cover more recent innovations that further optimize these models and enable new capabilities.

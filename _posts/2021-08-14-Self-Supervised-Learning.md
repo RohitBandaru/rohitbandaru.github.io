@@ -14,7 +14,7 @@ Self-supervised learning (SSL) is a specific type of unsupervised learning. It a
 
 For many computer vision problems, it is a common practice to pretrain the model on a supervised learning task. For example, there are [many](https://keras.io/api/applications/) neural networks that are pretrained to do image classification on ImageNet. However, self-supervised learning has recently been shown to outperform supervised pretraining learning on certain tasks. SSL is an active area of research with heavy involvement from top AI labs in Google, Facebook, Deepmind, and academia. Rather than focusing on the details of SSL architectures, we will explore the intuitions on why it works and what is needed.
 
-# Code
+## Code
 
 In order to make it easy to directly interact with SSL, I wrote a Colab notebook showing a few algorithms. This notebook demonstrates transfer learning on CPC, SwAV, and SimCLR pretrained models on the CIFAR10 classification task. This uses PyTorch Lightning's implementations of these algorithms.
 
@@ -22,25 +22,25 @@ In order to make it easy to directly interact with SSL, I wrote a Colab notebook
 
 We are experimenting with the simple example of pretraining on ImageNet and evaluating on CIFAR10 classification. SSL can be effective on other datasets and learning tasks (object detection, segmentation, etc.), but these won't be the focus of this post.
 
-# Motivations
+## Motivations
 
-## Data
+### Data
 
 Self-supervised learning does not need labels. The amount of unlabeled data generally far exceeds the amount of labeled data. SSL can leverage large amounts of unlabeled data to build powerful models. Although most research does not use datasets larger than ImageNet, there are real world applications of using larger unlabeled datasets. For example, Facebook/Meta can train the [SEER](https://ai.facebook.com/blog/seer-the-start-of-a-more-powerful-flexible-and-accessible-era-for-computer-vision/) model on billions of Instagram images.
 
-## Generalizability
+### Generalizability
 
 If you train a model on image classification, it may not perform as well on non-classification tasks. This is because only part of the image's information is needed to classify it. A self-supervised learning algorithm may be able to use more of the information in the data.
 
 The reason for the generalization gap is that the classification task does not always require a strong understanding of the object. For example, if you trained a supervised model to classify dog breeds, it may only look at the texture and color of the dog's fur. In order to classify the breeds, the network may not need to understand other characteristics of the dog, such as size and facial features. This model would then not generalize well if you want to add a new dog breed with an indistinctive skin pattern. It will also not generalize well to new tasks like classifying the size or shape of the dog.
 
-## Better Performance
+### Better Performance
 
 It is common to think that unsupervised / self-supervised learning is only useful when you lack labels to do supervised learning. However, these approaches can actually increase performance compared to a fully supervised approach. The ability to learn more accurate and robust models is what gives self-supervised learning the potential to shift the field of AI.
 
 In research, there are comparisons between training on ImageNet images and labels with supervised learning and ImageNet with only images for self-supervised learning. Although the motivation for SSL is often framed as being able to use more data, in this case, the size of the dataset is the same. The ability to use larger unlabeled datasets is just a side benefit of SSL.
 
-# Vision vs NLP
+## Vision vs NLP
 
 Self-supervised learning has been long applied in NLP, but as Yann LeCun and Ishan Misra point [out](https://ai.facebook.com/blog/self-supervised-learning-the-dark-matter-of-intelligence/), it is much harder to apply to vision. In NLP, language models are often trained with self supervision. Given a some text, you can mask a word and try to predict it given the rest of the text. There is a limited vocabulary, so you can assign a probability to each word. This is the basis of many popular NLP methods.
 
@@ -50,7 +50,7 @@ Self-supervised learning has been long applied in NLP, but as Yann LeCun and Ish
 
 The analogue for vision is to mask a patch of an image and try to fill it in. However, because there is an intractable number of possible ways to fill in an image, you can't compute a probability for each one. There can also be a large number of possible solutions. For example, in the image above, there is many facial expressions the dog could have. The NLP approach is straight forward but cannot be directly applied to vision.
 
-# Pretext Task
+## Pretext Task
 
 The earlier approaches to self-supervised learning focused on training the network on a pretext task. This task would not require labels in the label. The labels will be made up through the task. In [RotNet](https://arxiv.org/abs/2012.01985), each image is rotated by 0, 90, 180, or 270 degrees, and a network is trained to predict the rotation. In [Jigsaw](https://arxiv.org/abs/1603.09246), the image is split up into patches and scrambled like a jigsaw puzzle. A network is then trained to solve the puzzle by predicting the permutation.
 
@@ -58,11 +58,11 @@ The earlier approaches to self-supervised learning focused on training the netwo
 
 The problem with pretext task-based SSL is the same as supervised learning. There can be shortcuts to achieve high accuracy on the task. There have been attempts to avoid this. For example, in Jigsaw, each path is randomly cropped, so the task can't be solved by simply lining up edges. However, the limitations still exist regardless, so more recent research has focused on contrastive learning.
 
-# Contrastive Learning
+## Contrastive Learning
 
 A neural network outputs a vector representation for every image. The goal of contrastive learning is to push these vectors closer for similar images and pull them apart unrelated images. This in different ways in different research papers.
 
-## [CPC](https://arxiv.org/abs/1807.03748)
+### [CPC](https://arxiv.org/abs/1807.03748)
 
 Contrastive Predictive Coding is a method developed by Deepmind. It is a generic approach that can be applied to any data modality. In the paper, it is applied to images, audio, and text. It is a very general framework with two main components: an encoder, and an autoregressive model. These can be anything and are designed to fit the domain.
 
@@ -106,7 +106,7 @@ Why do we need the autoregressive model? We could optimize the InfoNCE loss usin
 
 Why not just mask out the current context / observation? The architecture for this may be a masked fully connected layer that learns the context vector for each observation, while excluding the connection to the observation itself. Or there could be two PixelCNNs, one from the left and one from the right. We can then concatenate these two context vectors and possibly add additional neural network layers on top of it. Both methods would be more computationally expensive and complex, but likely still feasible. This would be bidirectional model for images similar to [BERT](https://arxiv.org/abs/1810.04805). This idea may be explored in other research papers or, it may be an open idea to try.
 
-## [SimCLR](https://arxiv.org/abs/2002.05709)
+### [SimCLR](https://arxiv.org/abs/2002.05709)
 
 SimCLR is a method from Google Brain which takes a different approach for self-supervised learning of image representations. The basis of SimCLR is image augmentations. Image augmentation has long been used in supervised learning. The augmentations are transformations applied to the image and cropping, color change, and rotation. The idea is that these transformations do not change the content of the image and the network will learn to ignore and be invariant to these transformations. In supervised learning, data augmentation is used to just increase the size of the dataset for a supervised task like classification. Many SSL methods including SimCLR make invariance to the augmentation the actual learning objective. The augmented images are fed into an encoder to get the representation. These representations are then learned to be close of augmentations of the same image.
 
@@ -128,7 +128,7 @@ $$
 
 The loss is referred to as NT-Xent (the normalized temperature-scaled cross entropy loss). The similarity function $$s$$ can simply be cosine similarity ($$\frac{u^\top v}{\|u\|\|v\|}$$). This loss is similar to the InfoNCE loss. The main difference is the temperature $$\tau$$. The temperature essentially controls how strongly should attract and repel the other vectors in the loss.
 
-## Scaling
+### Scaling
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/self_supervised_learning/scaling.png" description="Performance of different self-supervised learning algorithms compared with supervised learning using ResNet50" source="https://arxiv.org/abs/2002.05709" alt="SSL scaling" width=500 %}
 
@@ -138,7 +138,7 @@ An interesting property of self-supervised trained encoders, is how the scale in
 
 One issue with SimCLR is its reliance on huge batch sizes. The best results come from a batch size of 4096. It needs many negative samples to be effective. This makes the network inefficient to train. Other approaches attempt to address this problem.
 
-## [BYOL](https://arxiv.org/abs/2006.07733)
+### [BYOL](https://arxiv.org/abs/2006.07733)
 
 BYOL is a paper from Deepmind that aims to remove the need for negative samples. There are two networks: a target network and an online network. The target network's weights are an exponential moving average of the online encoder. Similar to SimCLR, augmented versions of an image are passed through the encoders. Unlike SimCLR, the loss does not use negative examples so there is no need for large batch sizes. There is a projection head on top of the online encoder. The online encoder is used for downstream tasks.
 
@@ -150,11 +150,11 @@ BYOL is able to learn useful representations without collapse because only the p
 
 BYOL is a non-contrastive method of SSL. However one criticism of BYOL is that batch normalization causes implicit contrastive learning by leaking information between batch elements. However, in a [follow up paper](https://arxiv.org/abs/2010.10241), the authors show that replacing batch normalization with group normalization and weight standardization leads to comparable performance.
 
-# Clustering
+## Clustering
 
 Clustering is an important class of unsupervised learning algorithms. Although more often used outside of deep learning, clustering can be applied to self supervised learning. Feature vectors can be clustered. Clusters can indicate a group of related images. In this sense clusters are similar to classes and can be used as labels in SSL.
 
-## [DeepCluster](https://arxiv.org/abs/1807.05520)
+### [DeepCluster](https://arxiv.org/abs/1807.05520)
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/self_supervised_learning/deepcluster.png" caption="DeepCluster architecture" alt="DeepCluster Algorithm" source="https://arxiv.org/abs/1807.05520"%}
 
@@ -162,12 +162,12 @@ DeepCluster trains a neural network in two alternating steps: clustering and cla
 
 The main problem with DeepCluster is that it requires periodically clustering the entire dataset. This limits this method in scaling to extremely large datasets. This is addressed by SwAV with an online approach to clustering based SSL.
 
-## [SwAV](https://arxiv.org/abs/2006.09882)
+### [SwAV](https://arxiv.org/abs/2006.09882)
 
 {% include figure.liquid  path="assets/img/blog/self_supervised_learning/swav.png" caption="SwAV" alt="SwAV" width=500 source="https://arxiv.org/abs/2006.09882"%}
 
 SwAV extends on DeepCluster to be online, while also taking inspiration from contrastive SSL methods. Two augmentations of an image are passed to an encoder. These representations are then assigned prototypes. There are K prototypes, which are vectors of the same representation as the encoding.
 
-# Conclusion
+## Conclusion
 
 There are many approaches to self supervised learning, however there are common elements. There are contrastive losses, data augmentation, bootstrapping, projection heads, and sometimes negative samples.

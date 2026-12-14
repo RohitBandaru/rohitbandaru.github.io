@@ -1,22 +1,49 @@
-{% assign have_related_posts = false %}
-{% for post in site.related_posts | limit: site.related_blog_posts.max_related %}
-  {% unless have_related_posts %}
-    {% assign have_related_posts = true %}
-    <br>
-    <hr>
-    <br>
-
-    <!-- Adds related posts to the end of an article -->
-    <!-- data-toc-skip keeps this heading out of the sidebar table of contents -->
-    <h2 class="text-3xl font-semibold mb-4 mt-12" data-toc-skip>Other articles to read</h2>
-    <ul class="list-disc pl-8">
-  {% endunless %}
-
-  <li class="my-2">
-    <a class="text-pink-700 underline font-semibold hover:text-pink-800" href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a>
-  </li>
+{% comment %}
+  Related posts ranked by number of shared tags (most first, newest first within
+  a tie). Falls back to the most recent posts when nothing shares a tag, e.g. on
+  notes. site.related_posts without LSI is just "most recent", so we don't use it.
+{% endcomment %}
+{% assign max_related = site.related_blog_posts.max_related | default: 5 %}
+{% assign related = '' | split: '' %}
+{% for overlap in (1..6) reversed %}
+  {% for post in site.posts %}
+    {% if post.url == page.url or related.size >= max_related %}
+      {% continue %}
+    {% endif %}
+    {% assign shared = 0 %}
+    {% for tag in post.tags %}
+      {% if page.tags contains tag %}
+        {% assign shared = shared | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+    {% if shared == overlap or overlap == 6 and shared > 6 %}
+      {% assign related = related | push: post %}
+    {% endif %}
+  {% endfor %}
 {% endfor %}
-{% if have_related_posts %}
+{% if related.size == 0 %}
+  {% for post in site.posts %}
+    {% if post.url != page.url and related.size < max_related %}
+      {% assign related = related | push: post %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{% if related.size > 0 %}
+  <br>
+  <hr>
+  <br>
+
+  <!-- data-toc-skip keeps this heading out of the sidebar table of contents -->
+  <h2 class="text-3xl font-semibold mb-4 mt-12" data-toc-skip>Other articles to read</h2>
+  <ul class="list-disc pl-8">
+    {% for post in related %}
+      <li class="my-2">
+        <a class="text-pink-700 underline font-semibold hover:text-pink-800" href="{{ post.url | relative_url }}">
+          {{- post.title -}}
+        </a>
+      </li>
+    {% endfor %}
   </ul>
 {% endif %}
 {% if site.newsletter.enabled and site.footer_fixed %}

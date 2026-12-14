@@ -21,7 +21,7 @@ This blog post will dive deep into Yann’s vision for AI, the JEPA architecture
 
 This is a long post, feel free to jump to the sections about JEPA, I-JEPA, and V-JEPA.
 
-### Relevant Talks by Yann LeCun
+#### Relevant Talks by Yann LeCun
 
 [_From Machine Learning to Autonomous Intelligence_](https://drive.google.com/file/d/1RVYBVi_bWyz-4sZSsu4rSWzDwQBLsvHL/view)
 {% include youtube.liquid id='VRzvpV9DZ8Y' %}
@@ -30,7 +30,7 @@ This is a long post, feel free to jump to the sections about JEPA, I-JEPA, and V
 
 {% include youtube.liquid id='d_bdU3LsLzE' %}
 
-# Problems with Current AI
+## Problems with Current AI
 
 The JEPA architecture aims to address current AI challenges. To contextualize these issues, we'll examine Yann LeCun's criticisms of popular AI trends as of 2024.
 
@@ -46,7 +46,7 @@ Despite impressive advancements, the challenge of autonomous driving illustrates
 
 Even achieving Level 5 autonomy wouldn't signify true human-level AI or Artificial General Intelligence (AGI). Such intelligence would involve learning to drive from scratch within a day, using only data collected during that experience, without relying on massive pre-existing datasets for finetuning. Realizing this level of adaptable intelligence might require several more decades of research.
 
-## Common Sense
+### Common Sense
 
 The limitations in AI models can often be attributed to a lack of common sense. Common sense can be defined as thinking and acting in a reasonable manner. Humans and many animals have this ability. This includes avoiding egregiously dangerous or incorrect actions. Expanding on the autonomous driving example, AV systems need to be trained to deal with new situations safely. When learning to drive, humans utilize their common sense to know to not do dangerous things like driving off the road or into other cars. This is not obvious to current AV systems, so they require a large amount of training data to avoid these actions.
 
@@ -54,7 +54,7 @@ LLMs similarly demonstrate a lack of common sense through nonsensical or illogic
 
 Common sense can also be viewed as a collection of world models. These models enable quick learning of new skills, avoidance of dangerous mistakes in novel situations, and prediction of outcomes in unfamiliar scenarios. Essentially, we use world models to generalize our experiences.
 
-### How Humans Learn
+#### How Humans Learn
 
 Humans acquire a basic understanding of the world during early infancy, but we're also born with some innate knowledge. The brain isn't randomly initialized; it's evolved, pre-trained, and fine-tuned throughout life. This differs significantly from artificial neural networks, which start with random initializations and have far weaker inductive biases than humans or animals. Life is generally pre-programmed to behave in a certain way from birth. More intelligent life is able to learn more and not purely rely on innate knowledge.
 
@@ -72,7 +72,7 @@ We don't yet know precisely how much data AI systems would need to learn the sam
 
 In addition to the lack of common sense, we mention three other fundamental gaps in the ability of current AI: hallucinations, lack of planning, and lack of reasoning.
 
-## Learning to Think
+### Learning to Think
 
 The question of whether Large Language Models (LLMs) can truly reason and plan is a contentious topic in the AI community. While these models exhibit behaviors that resemble [reasoning](https://arxiv.org/abs/2201.11903) and planning, skeptics argue that they merely replicate patterns from their training data.
 
@@ -89,7 +89,7 @@ This inability to plan contributes to factual errors in LLM outputs. Each genera
 
 In the JEPA paper, Yann LeCun proposes frameworks for models that can think. Learning to think may address the fundamental problems in current AI models and represent a crucial step towards achieving more human-like intelligence in AI.
 
-# Modality
+## Modality
 
 Recent advancements have expanded LLMs to include multimodal processing and outputs, but they remain primarily language-centric. This raises questions about the sufficiency of language alone for AI and the investment needed in visual understanding. Could visual comprehension help ground AI in reality, improving common sense and reducing hallucinations?
 
@@ -103,7 +103,7 @@ In a given data point there is a certain amount of explicit information in the f
 
 While language-based AI leads, scenarios exist where visual learning could catch up. One scenario in which visual learning could overtake language is that we will have a large number of robots / autonomous vehicles interacting with the world while collecting visual data. Language will be data constrained with the rate of new text generation limiting scaling. In a world with a lot of robots, the knowledge gained from the visual world and the size of the available datasets may exceed that of text. However, this is all very speculative. We don’t know how important vision or grounding is for intelligence.
 
-# A Framework for Building Human-Level AI
+## A Framework for Building Human-Level AI
 
 Yann proposes a high level architecture for building an AI system that is aimed at addressing the problems we outlined. This is a design for an intelligent agent that can perceive the world,
 
@@ -129,7 +129,7 @@ This architecture contains different proposed components. We will explain these 
 
 **Actor**: Proposes sequences of actions. These sequences are executed by the effectors. The world model predicts future states from the sequence which then generates a cost.
 
-# Actor
+## Actor
 
 The actor proposes an optimal action or sequence of actions.
 
@@ -145,7 +145,7 @@ Agents may have multiple policy modules executing mode 1. In this design, the ag
 
 Policy modules can be learned to approximate actions from mode 2 reasoning. This is the process of learning a new skill. In humans, system 2 thinking can be done through system 1 after enough learning. For example, in chess, inexperienced players plan steps explicitly and simulate outcomes. Experienced players can instantly recognize patterns and make optimal moves.
 
-# Cost
+## Cost
 
 Cost is the sum of an immutable intrinsic cost and a trainable cost or critic.
 
@@ -163,13 +163,13 @@ The IC being immutable prevents the agent from drifting towards bad behaviors. I
 
 $$\mathrm{TC}$$ or the critic is trained to predict future intrinsic cost values. The intrinsic cost only considers the current state. The critic can be trained to predict the future cost so the agent can minimize cost in the future. The short term memory stores triplets of (time, state, intrinsic energy): $$(\tau, s_{\tau}, IC(s_{\tau}))$$. The critic can be trained to predict the cost of a future state or a discounted sum of future intrinsic costs. For example, the loss function of the critic could be $$\|\|\mathrm{IC}(s_{\tau+\delta}) - \mathrm{TC}(s_{\tau})\|\|^2$$. This formulation trains the critic to predict the intrinsic cost of a state $$\delta$$ steps in the future. $$\mathrm{IC}(s_{\tau+\delta})$$ can be replaced with other targets that can be extracted from the sequence of triplets. However, it cannot depend on the future trainable cost itself.
 
-# Configurator
+## Configurator
 
 The configurator controls the other components of the system. If these components are implemented as transformers, they can be easily configured by adding tokens. The configurator would inject tokens to steer these components in certain directions. For example, it may influence certain types of actions from the actor, or for perception to focus on certain properties.
 
 The configurator is also responsible for setting the weights of the cost terms. This will allow for the agent to focus on different subgoals at different times. The unanswered question is how the configurator can learn to decompose a complex task into subgoals.
 
-# World Model
+## World Model
 
 In JEPA, the purpose of the world model is to predict future representations of the state of the world. There are three main issues
 
@@ -177,7 +177,7 @@ In JEPA, the purpose of the world model is to predict future representations of 
 2. The world isn’t fully predictable, so the model has to predict multiple plausible state representations following an action
 3. Predictions must be made at different time scales and abstractions
 
-## Self-Supervised Learning / Energy-Based Models
+### Self-Supervised Learning / Energy-Based Models
 
 In order to train a world model, Yann LeCun proposes an SSL energy-based model (EBM).
 
@@ -209,7 +209,7 @@ Contrastive methods: Collapse is avoided by increasing the energy with respect t
 
 Regularized methods: In these methods, the loss is regularized to minimize the space in $$y$$ where the energies are lowered. These are less likely to be affected by the curse of dimensionality. Contrastive architectures can be regularized. For example, the latent dimension can be constrained.
 
-## Joint Embedding Predictive Architecture
+### Joint Embedding Predictive Architecture
 
 JEPA is an EBM that performs predictions in the representation space. The energy is the error in predicting $$s_y$$ from $$s_x$$.
 
@@ -228,7 +228,7 @@ There are four criteria that can be used to train this architecture without cont
 3. Make $$s_y$$ predictable from $$s_x$$: $$D(s_y, \tilde{s_y})$$
 4. Minimize the information content of the latent variable with a regularizer: $$R(z)$$
 
-### Hierarchical JEPA (H-JEPA)
+#### Hierarchical JEPA (H-JEPA)
 
 There is a trade off between information loss in the encoding and the predictability of the encodings. If a representation contains most of the information of the input, it would be hard to predict. A more abstract and higher level representation would be lower in dimension and more predictable. Higher dimension representations are also more suitable for longer term predictions.
 
@@ -241,7 +241,7 @@ This architecture can enable higher level planning. In JEPA-2, we can sample fro
 
 This kind of search would be different in JEPA-1 or without H-JEPA because the latent dimension would be too large to efficiently sample from. Abstraction is needed to enable this kind of planning.
 
-## World Model Architecture
+### World Model Architecture
 
 The world is unpredictable but the agent itself is predictable to the agent. This may motivate a model of self (ego model) that does not have a latent variable.
 
@@ -259,7 +259,7 @@ The state of the world varies only slightly between time steps. Rather than rege
      - Value is updated using the current value and new value.
      - The update function can be $$cr+(1-c)v$$
 
-# Data Streams
+## Data Streams
 
 In building a world model, we have to consider the fundamental differences in the type of data that humans and AI models process. Yann lists 5 modes of information gathering that an agent can use to learn its world model.
 
@@ -275,7 +275,7 @@ AI is trained on internet data. Internet data is not experienced by the agent. H
 
 It is challenging to create large-scale datasets from the perspective of an agent, especially reaching the scale of internet datasets. A present-day example is autonomous car datasets. AV companies have large fleets of vehicles on the road collecting data. These are active data streams.
 
-# Objective Driven AI
+## Objective Driven AI
 
 The components of this architecture can be put together to build an intelligent system that follows human defined objectives.
 
@@ -291,13 +291,13 @@ Latent variables are also introduced to represent the uncertainty in predictions
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/jepa/h_objective_driven_ai.png" class="image-fluid mx-auto d-block" alt="Hierarchal Objective Driven AI" source="https://www.ece.uw.edu/wp-content/uploads/2024/01/lecun-20240124-uw-lyttle.pdf"%}
 
-# Towards Implementing JEPA
+## Towards Implementing JEPA
 
 The JEPA paper is a position paper that describes a vision for AI that may take decades to materialize. However, since its publication in the summer of 2022, there have been a few steps in advancing the architecture. These papers particularly explore the training of JEPAs. They do not explore the other components such as planning. These JEPAs are the first steps to creating a world model.
 
 These are essentially self supervised pretraining methods. When comparing against other works, these papers cite training speed as their advantage. They can achieve strong downstream performance with fewer pretraining epochs.
 
-## I-JEPA: [Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture](https://arxiv.org/abs/2301.08243)
+### I-JEPA: [Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture](https://arxiv.org/abs/2301.08243)
 
 Compared to other image SSL approaches, I-JEPA takes advantage of the flexibility of the transformer architecture. ViT is used because it can handle an arbitrary amount of patches in an image, without requiring a strict shape in the input like CNNs
 
@@ -313,7 +313,7 @@ This architecture avoids collapse by having exponential moving average weights i
 
 The main hyperparameters introduced by this work is the scale and aspect ratio of the target and context blocks. Generally, a small context is used to make this task difficult, which would force the model to learn higher level and more useful features.
 
-## V-JEPA: [Revisiting Feature Prediction for Learning Visual Representations from Video](https://ai.meta.com/research/publications/revisiting-feature-prediction-for-learning-visual-representations-from-video/)
+### V-JEPA: [Revisiting Feature Prediction for Learning Visual Representations from Video](https://ai.meta.com/research/publications/revisiting-feature-prediction-for-learning-visual-representations-from-video/)
 
 V-JEPA is an extension of I-JEPA to videos. This is done by treating videos are 3d images.
 
@@ -338,7 +338,7 @@ V-JEPA processes small sequences of frames. These short videos are essentially i
 
 V-JEPA is a very interesting model that may be the start of a highly important line of research.
 
-## MC-JEPA: [A Joint-Embedding Predictive Architecture for Self-Supervised Learning of Motion and Content Features](https://arxiv.org/abs/2307.12698)
+### MC-JEPA: [A Joint-Embedding Predictive Architecture for Self-Supervised Learning of Motion and Content Features](https://arxiv.org/abs/2307.12698)
 
 This is an extension of JEPA to include motion information. It uses an optical flow objective to learn motion from videos and uses general SSL to learn about the content of the images/videos. Optical flow is estimating the direction in which pixels move between two consecutive frames of a video.
 
@@ -354,7 +354,7 @@ The image features are sampled from ImageNet, while a video dataset is used for 
 
 This work shows that the JEPA framework is generalizable. There are a lot of ways that we could design a world model and it could include many possible objectives.
 
-## What’s Next?
+### What’s Next?
 
 The current research in JEPA represents a significant step towards Yann LeCun's vision of building a world model capable of human-level AI. While the present focus is on creating effective representation learning models for visual data, the ultimate goal is far more ambitious. The holy grail of this research is a V-JEPA model that can predict across extended time horizons, potentially through a Hierarchical JEPA architecture capable of processing complex, lengthy videos like 10-minute YouTube clips.
 
@@ -362,7 +362,7 @@ To realize this vision, several crucial advancements are necessary. Firstly, we 
 
 Future iterations of V-JEPA must evolve beyond spatial masking to make predictions across various time horizons. This capability to forecast future representations based on present information is fundamental to understanding the temporal dynamics of video content. Achieving this may necessitate a hierarchical JEPA structure, where different levels handle predictions at various time scales and abstraction levels. Maybe the next JEPA paper will introduce a hierarchal video JEPA (HV-JEPA).
 
-# [V-JEPA 2](https://arxiv.org/abs/2506.09985)
+## [V-JEPA 2](https://arxiv.org/abs/2506.09985)
 
 **<span style="color:blue">[2025-07-04 Update]</span>**
 
@@ -370,7 +370,7 @@ V-JEPA 2 keeps the same model architecture and pretraining method as the origina
 
 First we will compare the model architectures and datasets, and then delve into the post-training methods.
 
-### Model Comparison
+#### Model Comparison
 
 |                         | V-JEPA 1                                                                                                                                                              | V-JEPA 2                                                                                                                                                                                               | notes                                                                                                                                        |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -380,7 +380,7 @@ First we will compare the model architectures and datasets, and then delve into 
 | **Model Input**         | ~3 seconds of video (16 frames, 4 FPS)                                                                                                                                | ~16 seconds (64 frames, 4 FPS) Progressive-Resolution training is used. Higher frame counts were tested but were not more effective.                                                                   |                                                                                                                                              |
 | **Finetuning**          | Finetuned on motion classification on SSv2 and action recognition in K400. Attentive probing is used to evaluate on image and video tasks.                            | Various post-training methods used: language alignment for visual question answering, attentive probing for action and object recognition, and action-conditioned post-training for robot manipulation |                                                                                                                                              |
 
-### Post Training
+#### Post Training
 
 We have seen the transformer architecture, which started with language, take over many other modalities. A more recent trend is that LLM training methods and recipes (pretraining → SFT → RL) are being adapted to other domains. V-JEPA 2 represents another iteration of this trend. We will explore the different types of post-training implemented in V-JEPA 2.
 

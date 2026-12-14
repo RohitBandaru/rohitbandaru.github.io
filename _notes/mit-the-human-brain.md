@@ -11,7 +11,7 @@ toc:
 
 [https://ocw.mit.edu/courses/9-13-the-human-brain-spring-2019/](https://ocw.mit.edu/courses/9-13-the-human-brain-spring-2019/)
 
-# Lecture 1: Introduction to the Human Brain
+## Lecture 1: Introduction to the Human Brain
 
 The important question is not where certain mental processes are located in the brain, but which processes are and how they’re related. “Architecture of the mind”
 
@@ -27,7 +27,7 @@ $$
 
 Back third of the brain does vision. Animals don’t do language.
 
-# Lecture 2: Neuroanatomy
+## Lecture 2: Neuroanatomy
 
 Four main components
 
@@ -44,7 +44,7 @@ There are areas that respond to motion in a specific direction (ex: top right to
 
 There is a difference in the response of a neuron and its causal role. A neuron can be artificially stimulated to isolate its causality.
 
-# Lecture 4: **Cognitive Neuroscience Methods I**
+## Lecture 4: **Cognitive Neuroscience Methods I**
 
 Ill-posed problems:
 
@@ -60,7 +60,7 @@ People are good at recognizing familiar faces, but are worse at identifying unkn
 
 fMRI measures oxygen, which is a lagging indicator of neural activity. Good spacial resolution but poor temporal resolution. Can only used to compare neural activity, no absolute measure.
 
-# Lecture 5: **Cognitive Neuroscience Methods II**
+## Lecture 5: **Cognitive Neuroscience Methods II**
 
 Face recognition is a separate pathway than object recognition. Prosapagnosia means a person is normal at object recognition but bad at face recognition. Opposite syndrome is the opposite.
 
@@ -70,7 +70,7 @@ Invasive cranial measurements are the best. Can also stimulate certain electrode
 
 Magnetic detection depends on the direction of the electric currents. Due to right hand rule, you can only detect the magnetism of currents that are perpendicular.
 
-# Lecture 6: Experimental Design
+## Lecture 6: Experimental Design
 
 Causality from visual input is easy to measure, but it is harder to measure causality from a neuron’s activity since you need to be able to control the activity.
 
@@ -82,7 +82,7 @@ Confounds: variables that affect the output and can complicate inference
 
 Minimal pairs: an experiment and a control that only differ in one isolated mental process
 
-# **Lecture 7: Category Selectivity, Controversies, and Multiple Voxel Pattern Analysis (MVPA)**
+## **Lecture 7: Category Selectivity, Controversies, and Multiple Voxel Pattern Analysis (MVPA)**
 
 In an fMRI experiment if you show stimuli in fast intervals, the responses are linearly mixed together. However, with enough trials you can extract the category specific responses.
 
@@ -94,7 +94,7 @@ epiphenominal: information a region of a brain can contains information about so
 
 How can we tell if the information is used and not epiphenominal? We check whether the information is more correlated within the class than outside the class.
 
-# **Lecture 8: Navigation I**
+## **Lecture 8: Navigation I**
 
 Monarch butterfly takes 4 generations to complete a migration. Precise navigation to a very specific place is encoded in the dna.
 
@@ -114,7 +114,7 @@ Two fundamental questions
 
 Event related fMRI adaptation: Useful when the responses are the same between two classes of stimuli. In this case two stimuli are shown very quickly with a small gap. If the response is higher when the two stimuli are the same, it means that the neurons are processing information about the difference. Response is lower for stimulus the brain region thinks is the same because it “gets bored” or there is no new information to process in the internal representation space.
 
-# **Lecture 9: Navigation II**
+## **Lecture 9: Navigation II**
 
 PPA and TOS involved in scene and spatial layout perception
 
@@ -134,7 +134,7 @@ Reorienting: when you arrive at a new location and have to place yourself in you
 
 Information encapsulation: brain regions only have access to certain types of information
 
-# **Lecture 10: Development, Nature & Nurture I**
+## **Lecture 10: Development, Nature & Nurture I**
 
 Empiricists: all knowledge comes from experience
 
@@ -149,7 +149,7 @@ Two theories on learning face perception
 1. Humans are innately wired to pay attention to certain things in order to learn. They may have a basic template for a face at birth which guides them to look at faces and finetune their understanding.
 2. Humans are born with a nearly complete perception system, which is only lightly fine tuned
 
-# **Lecture 11: Development, Nature & Nurture II**
+## **Lecture 11: Development, Nature & Nurture II**
 
 Diffusion tractrography
 
@@ -173,7 +173,7 @@ Many brain regions cannot be reimplemented in other parts of the brain following
 
 Brain reorganization might be difficult because most regions of the brain are already tasked with something. There isn’t much generic computational matter that can be used to recover from a lesion. There is an exception with blind people, the visual cortex can be used for other tasks. It is used for language. FFA slightly activates when blind people hear sounds associated with faces. There some inherent multimodality in the brain. However, this is not observed in non-blind people.
 
-# **Lecture 13: Number**
+## **Lecture 13: Number**
 
 Number sense: higher level representation of number without counting
 
@@ -190,7 +190,7 @@ Acalculia: inability to calculate
 
 Are there ML datasets for counting? Prompt tuning for multitask ViTs
 
-# **Lecture 15: Hearing and Speech**
+## **Lecture 15: Hearing and Speech**
 
 Hearing is challenging because
 
@@ -206,7 +206,7 @@ Hearing is challenging because
 
 Human audition is different from animals. We have brain regions that are much more precise than general audition. For example, speech processing.
 
-# **Lecture 16: Music**
+## **Lecture 16: Music**
 
 Music is unique and universal to humans.
 
@@ -216,7 +216,7 @@ Data driven experiments: get a lot of data and try to find arbitrary patterns. T
 
 Direct contrast doesn’t discriminate on music. However, if you do ICA (similar to PCA but without orthogonality constraint), one component is strongly music selective. This can then be mapped to a region in the brain. This suggests that the part of the brain that recognizes music overlaps with other functions.
 
-# **Lecture 18: Language I**
+## **Lecture 18: Language I**
 
 Some kinds of thinking doesn’t require language, for example approximate number system
 
@@ -228,13 +228,13 @@ Earlier lecture mentions an experiment where humans can’t reorient based on no
 
 Language influences thought. There is an aboriginal language where they use compass directions instead of “left” or “right”. This makes them keep track of compass direction at all times.
 
-# **Lecture 20: Theory of Mind & Mentalizing**
+## **Lecture 20: Theory of Mind & Mentalizing**
 
 Mentalizing: inferring the mental state of other agents
 
 rTBJ selectively activates when thinking about another persons thoughts
 
-# **Lecture 21: Brain Networks**
+## **Lecture 21: Brain Networks**
 
 White matter makes up a larger proportion of human brains compared to animals.
 
@@ -256,7 +256,7 @@ Resting functional MRI correlations: two areas that are physically distant but h
 
 Done at rest, why? Some regions are more active at rest.
 
-# **Lecture 24: Attention and Awareness**
+## **Lecture 24: Attention and Awareness**
 
 Covert attention: peripheral vision
 

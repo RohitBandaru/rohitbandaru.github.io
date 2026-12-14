@@ -10,7 +10,7 @@ og_image_height: 872
 citation: true
 toc:
   sidebar: left
-keywords: world models, AI, machine learning, generative world models, agent-based world models, Genie, Cosmos, Dreamer, DINO-WM, physical AI, robotics, latent actions, video generation, reinforcement learning, MBRL, simulation, neural networks, autonomous systems, RSSM, ELBO, variational inference, transformer models, spatial-temporal transformer, model-based reinforcement learning, computer vision, environment simulation, VQ-VAE, latent space, planning, diffusion models
+keywords: world models, generative world models, model-based reinforcement learning, Genie, Cosmos, Dreamer, DINO-WM, RSSM, latent action model, video tokenizer, video generation, JEPA, planning
 ---
 
 A crucial aspect of both human and animal intelligence is our internal model of the world. We use this model to predict how our actions will affect our environment, anticipate future events, and plan complex sequences of actions to achieve goals. Most current machine learning research focuses on models that passively understand data, like image classifiers or captioning models. However, to create AI systems that can truly interact with their environment rather than just observe it, we need effective world models that learn how actions influence the environment.
@@ -27,23 +27,23 @@ World models have diverse applications across different domains. While significa
 
 World models represent an exciting but still nascent area of AI research. The term "world model" remains somewhat loosely defined. In this blog post, we will discuss different implementations of world models.
 
-# Generative World Models
+## Generative World Models
 
 World models have immediate applications in physical AI, particularly in robotics and autonomous vehicles. These systems require interactive data that demonstrates how actions lead to specific outcomes, unlike traditional vision models that simply observe static data.
 
 A significant challenge in robotics is the limited availability of training data compared to language models. While the most valuable data comes from real-world interactions with physical agents, collecting this data is both expensive and time-consuming. We also need a large amount and variety of environments so the agents can learn to generalize well. The goal of this class of world models is to generate realistic and diverse environments in order to train robust agents.
 
-## [Genie](https://arxiv.org/abs/2402.15391)
+### [Genie](https://arxiv.org/abs/2402.15391)
 
 This work from Google is a “generative interactive environment” trained on internet data ([Genie-2 Blog Post](https://deepmind.google/discover/blog/genie-2-a-large-scale-foundation-world-model/)). It is capable of generating interactive environments from a text or image prompt. We will explain each component of the model.
 
-### Spatial-Temporal Transformer
+#### Spatial-Temporal Transformer
 
 Since it is trained on videos, Genie uses the Spatial-Temporal Transformer (ST-Transformer) architecture to implement most model components. The ST-Transformer block has three components, temporal attention, spatial attention, and a single feed forward block. The spatial attention is self attention among patches of a single frame. The temporal attention is for a single patch on $$T$$ time steps. This uses causal attention. This architecture scales linearly rather than quadratically with the number of frames, which makes it efficient at processing video.
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/world_models/st_transformer.png" caption="ST-Transformer architecture" alt="ST-Transformer architecture" source="https://arxiv.org/abs/2402.15391" width=500%}
 
-### Latent Action Model (LAM)
+#### Latent Action Model (LAM)
 
 In world models, we need to associate actions with transitions between observations. Since actions are not available on internet scale data, this model learns “latent actions”. This model uses an encoder and decoder. The input to the encoder is all prior frames $$x_{1:t}$$ and the next frame $$x_{t+1}$$. The encoder outputs latent actions $$\tilde{a}_{1:t}$$. The decoder uses these latent actions and the prior frames to predict the next frame $$\hat{x}_{t+1}$$. This is implemented using a VQ-VAE objective. A small code book of size 8 is used for controllability. The small codebook size also acts as a bottleneck. This forces the representation to only store information about the change rather than encode the observation itself.
 
@@ -51,13 +51,13 @@ When trained on 2d videos, the changes between frames can be described in a comp
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/world_models/genie_lam.png" caption="" alt="Latent Action Model" source="https://arxiv.org/abs/2402.15391" width=500 %}
 
-### Video Tokenizer
+#### Video Tokenizer
 
 Another VQ-VAE is trained to generate tokens from the video. The difference here is that the input and output are identical and just the video frames.
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/world_models/genie_tokenizer.png" caption="" alt="Genie Video Tokenizer" source="https://arxiv.org/abs/2402.15391" width=500%}
 
-### Dynamics Model
+#### Dynamics Model
 
 The dynamics model takes the prior video tokens and latent actions and predicts future video tokens. This also uses a ST-Transformer architecture. Since this is a causal transformer, at each timestep $$i$$ the model uses the current latent embedding $$z_i$$ to predict the next timestep’s embeddings $$z_{i+1}$$. At training time, this is parallelized so $$z_{1:t-1}$$ is mapped to $$z_{2:t}$$.
 
@@ -69,7 +69,7 @@ The [MaskGIT](https://arxiv.org/abs/2202.04200) method enhances this model's per
 
 During training, tokens are randomly masked according to a Bernoulli distribution with a sampled probability between 0.5 and 1, and the model predicts these masked tokens. This training approach enables iterative decoding at inference time. The next frame is initialized as zeros, and the dynamics model makes predictions based on the context. The dynamics model then processes this output as an input. Since the predictions are a softmax over discrete token values, we can determine which tokens are low in confidence. The model in subsequent iteration only updates these low confidence predictions. This is repeated across 25 steps, where output tokens are regenerated until reaching high confidence. This method is similar to diffusion, but uses discrete rather than continuous tokens. The masking approach makes the dynamics model's predictions more robust and reduces the redundancy in video data for more efficient learning.
 
-### Training and Inference
+#### Training and Inference
 
 The latent action model and video tokenizer are trained separately first. They are trained using the VQ-VAE objective. The LAM and video tokenizer are then used to train the dynamics model. There is a stop grad so that the latent action model is frozen.
 
@@ -87,17 +87,17 @@ Genie achieves a significant breakthrough by training on large-scale data withou
 
 Through these latent actions, users can control newly generated games. While this approach is powerful because it enables training on extensive datasets without ground truth actions, the learned actions come with limitations. Since the actions are discovered rather than defined, there's no way to enforce specific mappings. For example, with 4 latent actions, we cannot guarantee that action 1 means "move left" and action 2 means "move right." The model might learn diagonal movements instead. This use of latent actions somewhat weakens Genie's classification as a true world model, since traditional world models aim to learn how observations change based on well-defined, real-world actions.
 
-## [Cosmos](https://arxiv.org/abs/2501.03575)
+### [Cosmos](https://arxiv.org/abs/2501.03575)
 
 Released by NVIDIA, Cosmos is a “world foundation model”. It is trained on a large dataset of 20 million hours of video. Unlike other works, Cosmos focuses on physical AI and real world data rather than simulated video game environments. It is built for physical AI applications like robotics and autonomous vehicles. We will cover the different components of this model.
 
-### Tokenizer
+#### Tokenizer
 
 Effective world modeling requires efficiently tokenizing videos. They make available both discrete and continuous tokenizers. They are both trained in the same way, but the discrete tokenizer uses Finite-Scalar-Quantization (FSQ) to discretize the tokens.
 
 The tokenizer models use a temporally causal encoder-decoder architecture to map videos from $$x_{0:T} \in \mathbb{R}^{(1+T) \times H \times W \times 3}$$ to "token videos" $$z_{0:T'} \in \mathbb{R}^{(1+T') \times H' \times W' \times C}$$ which are more compact spatially and temporally. To train this, they use a simple L1 reconstruction loss. In a second stage of training, they use an optical flow loss to improve the smoothness between frames of the video, and a Gram-matrix loss to improve the sharpness of the frames. An adversarial loss is used to further enhance this.
 
-### World Model
+#### World Model
 
 Like with tokenizers, the world model is also implemented for continuous and discrete tokens. However, the model architectures are more different. Diffusion is used for continuous tokens, while autoregressive models are learned with the discrete tokens.
 
@@ -133,7 +133,7 @@ During world model pretraining, explicit actions aren't used. The model function
 
 Cosmos was released very recently. It will be interesting to see whether "World Foundation Models" become more widely developed and used in the coming months. No model has been trained yet on this scale of physical AI data.
 
-# World Models for Agents
+## World Models for Agents
 
 The previous works focus on generating interactive environments that can be used to train intelligent autonomous agents. Now, we will explore approaches that use world models to develop the agents themselves. This is essential for leveraging all the generated environments. We want to create autonomous agents capable of performing well across diverse environments and tasks, especially with limited data. World models provide valuable solutions to this challenge.
 
@@ -141,7 +141,7 @@ World models are an important component of model-based reinforcement learning. I
 
 The dynamics model can be implemented with a world model. This is when the model is trained on a large and diverse dataset of offline data, rather than task-specific trajectories. World models enable learning a single dynamics model, which can generalize to multiple tasks. This is important for robotics, since you want the robot to be able to do things that aren't optimized for during training. For this generalization, it is important that the world model is trained on a variety of tasks so it doesn't focus on task-specific information.
 
-## [Ha et al. 2018](https://arxiv.org/abs/1803.10122)
+### [Ha et al. 2018](https://arxiv.org/abs/1803.10122)
 
 This relatively early paper shows the advantages of world models in the context of reinforcement learning. They train world models on different OpenAI Gym environments to learn effective policies.
 
@@ -167,11 +167,11 @@ We can also use the world model to generate new rollouts in the latent space. Th
 
 This early work laid important foundations for subsequent research in world models, showcasing their potential for creating more sample-efficient and generalized learning systems.
 
-## [Dreamer](https://arxiv.org/abs/2301.04104)
+### [Dreamer](https://arxiv.org/abs/2301.04104)
 
 The paper “Mastering Diverse Domains through World Models” by [Hafner et al. 2023](https://arxiv.org/abs/2301.04104) introduces the DreamerV3 model. This line of work aims to train world models to use for model-based reinforcement learning. This approach utilizes two stages: world model learning and actor critic learning.
 
-### World Model
+#### World Model
 
 The world model is implemented as a Recurrent State-Space Model (RSSM), which is learned using trajectories with frames and actions.
 
@@ -207,7 +207,7 @@ $$
 \mathcal{L}(\phi) \doteq E_{q_{\phi}} \left[ \sum_{t=1}^{T} \left( \beta_{\text{pred}} \mathcal{L}_{\text{pred}}(\phi) + \beta_{\text{dyn}} \mathcal{L}_{\text{dyn}}(\phi) + \beta_{\text{rep}} \mathcal{L}_{\text{rep}}(\phi) \right) \right]
 $$
 
-### Actor Critic Learning
+#### Actor Critic Learning
 
 Once we train the world model using offline trajectories, we can use actor-critic learning on simulated online trajectories. This is a popular RL method. The actor ($$a_t\sim \pi_{\theta}(a_t\mid s_t)$$) predicts the action to take given the current state. The critic ($$v_{\psi}(R_t\mid s_t)$$) predicts the expected sum of future rewards for a state.
 
@@ -219,7 +219,7 @@ The actor and critic are trained concurrently on both imagined trajectories from
 
 Dreamer uses a general purpose world model to be able to more effectively and efficiently learn policies for a variety of tasks and environments. One shortcoming of Ha et al. 2018 and Dreamer is that they only use trajectories with rewards for training. As we know, this kind of data is limited. We want to be able to train with videos that have no actions and rewards, and even with static unlabeled images.
 
-## [DINO-WM](https://arxiv.org/abs/2411.04983)
+### [DINO-WM](https://arxiv.org/abs/2411.04983)
 
 This method uses a pretrained DINOv2 SSL model (covered [here](https://rohitbandaru.github.io/blog/SSL-with-Vision-Transformers/#dino)) to bootstrap a world model. The DINO model is trained at a very large scale to produce image representations for visual understanding. This method incorporates this capability as a component of a world model, rather than trying to learn it through the world model itself.
 
@@ -235,11 +235,11 @@ The observation model learns a latent representation. The transition model predi
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/world_models/dino_wm.png" caption="" alt="DINO-WM" source="https://arxiv.org/abs/2411.04983"%}
 
-### **Observation Model**
+#### **Observation Model**
 
 The observation model is trained to learn visual representations. This model is meant to generalize to many tasks and environments. For this they use a pre-trained [DINOv2](https://arxiv.org/abs/2304.07193) model. This model is trained on internet scale image data, so it generalizes well. At time step $$t$$ it encodes an image $$o_t$$ into patch embeddings $$z_t$$ of shape $$(N, E)$$, where $$N$$ is the number of patches and $$E$$ is the embedding dimension.
 
-### **Transition Model**
+#### **Transition Model**
 
 The transition model is trained as a decoder-only transformer model. Given past latents, the model predicts future latents. Through an attention mask, patch embeddings indexed by $$i$$ only attend to embeddings of the same index. That is the latent state $$z_t^i$$ attends to $$\{z_{t-H:t-1}^i)_{i=1}^N$$. $$H$$ represents the context length, which is the number of steps the model can look back. There is attention between the patches in the observation model, but the transition model looks at each patch independently.
 
@@ -251,11 +251,11 @@ $$
 \mathcal{L}_{pred} = \left\| p_\theta \left( \textbf{enc}_\theta (o_{t-H:t}), \phi(a_{t-H:t}) \right) - \textbf{enc}_\theta (o_{t+1}) \right\|^2
 $$
 
-### **Decoder**
+#### **Decoder**
 
 The output of the observation model is processed to reconstruct the input image using a simple reconstruction loss. The decoder loss is not backpropagated to the encoder/observation model. This approach proves empirically more effective and maintains the world model's planning capabilities entirely in the latent space.
 
-### **Test Time Optimization**
+#### **Test Time Optimization**
 
 While the model is trained with trajectories from the dataset, at test time we want to do planning in order to get the best possible sequence of actions.
 
@@ -275,13 +275,13 @@ CEM is similar to importance sampling in that it samples a set of trajectories a
 
 This method was found to be less effective but is still worth noting as a direction for future work. In this method, the actions are initialized as learning embeddings. These actions are initialized randomly. The cost is used to update these embeddings through gradient descent.
 
-# Other Methods
+## Other Methods
 
-## Video Generation Models
+### Video Generation Models
 
 Video generation models like [Veo](https://deepmind.google/technologies/veo/veo-2/) and [Sora](https://openai.com/sora/) occupy an ambiguous space in their classification as world models. While they can generate realistic videos from text prompts and create natural continuations of existing videos, they don't model how the world responds to actions. Though one could conceptualize an action as a video segment and its continuation as a world model simulation, this approach falls short. We need models that can simulate the world without requiring actions as input and understand the consequences of multiple actions in sequence.
 
-## JEPA World Model
+### JEPA World Model
 
 [I-JEPA](https://arxiv.org/abs/2301.08243) and [V-JEPA](https://arxiv.org/abs/2404.08471) (discussed in my [JEPA blog post](https://rohitbandaru.github.io/blog/JEPA-Deep-Dive/)), and similar self-supervised learning methods can be interpreted as world models. These methods work by masking parts of the image or video. The masking itself functions as the action. The model has access to the location of the masks and predicts the latent representations of the masked regions.
 
@@ -293,7 +293,7 @@ Since this work focuses solely on images, it lacks a time component. The world t
 
 It is worth noting that many other world model architectures, such as DINO-WM, can be considered Joint Embedding Predicative Architectures (JEPAs).
 
-# Conclusion
+## Conclusion
 
 World models are an important area of research with significant potential. The works described here generally use simple actions, like movement in 2D video games. In the future, we need to model more complex actions at different granularities.
 

@@ -1,54 +1,89 @@
-{% if site.enable_google_verification or site.enable_bing_verification %}
-  <!-- Website verification -->
-  {% if site.enable_google_verification %}
-    <meta name="google-site-verification" content="{{ site.google_site_verification }}">
-  {% endif %}
-  {% if site.enable_bing_verification %}
-    <meta name="msvalidate.01" content="{{ site.bing_site_verification }}">
-  {% endif %}
-  <!--
-    Avoid warning on Google Chrome Error with Permissions-Policy header:
-    Origin trial controlled feature not enabled: 'interest-cohort'.
-    see https://stackoverflow.com/a/75119417
-  -->
-  <meta http-equiv="Permissions-Policy" content="interest-cohort=()">
+{% if site.enable_google_verification %}
+  <meta name="google-site-verification" content="{{ site.google_site_verification }}">
+{% endif %}
+{% if site.enable_bing_verification %}
+  <meta name="msvalidate.01" content="{{ site.bing_site_verification }}">
 {% endif %}
 
 {% capture author_name %}{{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif %} {{ site.last_name }}{% endcapture %}
+{% assign author_name = author_name | strip %}
+{% if site.title == 'blank' %}
+  {% assign site_title = author_name %}
+{% else %}
+  {% assign site_title = site.title %}
+{% endif %}
+{% assign home_url = '/' | absolute_url %}
+{% assign page_url = page.url | replace: 'index.html', '' | absolute_url %}
+
+{% comment %} Posts and notes are articles; everything else is a plain page. {% endcomment %}
+{% assign is_article = false %}
+{% if page.collection == 'posts' or page.collection == 'notes' %}
+  {% assign is_article = true %}
+{% endif %}
+
+{% comment %}
+  Title: seo_title (front matter) wins, so nav-style lowercase titles like
+  "blog" can have a descriptive <title>. Archive pages get readable titles.
+{% endcomment %}
+{% if page.seo_title %}
+  {% assign short_title = page.seo_title %}
+{% elsif page.type == 'tag' %}
+  {% capture short_title %}Posts tagged "{{ page.title }}"{% endcapture %}
+{% elsif page.type == 'year' %}
+  {% capture short_title %}Posts from {{ page.date | date: '%Y' }}{% endcapture %}
+{% elsif page.title and page.title != 'blank' and page.url != '/' %}
+  {% assign short_title = page.title %}
+{% else %}
+  {% assign short_title = site_title %}
+{% endif %}
+{% if short_title == site_title or page.seo_title %}
+  {% assign full_title = short_title %}
+{% else %}
+  {% capture full_title %}{{ short_title }} | {{ site_title }}{% endcapture %}
+{% endif %}
+
+{% if page.description %}
+  {% assign meta_description = page.description %}
+{% elsif page.type == 'tag' %}
+  {% capture meta_description %}Articles by {{ author_name }} tagged "{{ page.title }}": in-depth explanations of machine learning research.{% endcapture %}
+{% elsif page.type == 'year' %}
+  {% capture meta_description %}Articles by {{ author_name }} published in {{ page.date | date: '%Y' }}: in-depth explanations of machine learning research.{% endcapture %}
+{% else %}
+  {% assign meta_description = site.description %}
+{% endif %}
+{% assign meta_description = meta_description | strip_html | strip %}
 
 <!-- Standard metadata -->
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<title>
-  {% if site.title == 'blank' %}
-    {% capture title %}{{ author_name }}{% endcapture %}
-  {% else %}
-    {% capture title %}{{ site.title }}{% endcapture %}
-  {% endif %}
-  {% if page.url == '/blog/index.html' %}
-    {{ page.title }} | {{ title }}
-  {% elsif page.title != 'blank' and page.url != '/' %}
-    {% if page.title == null or page.title == '' %}
-      {{ page.date | date: '%Y' }} | {{ title }}
-    {% else %}
-      {{ page.title }} | {{ title }}
-    {% endif %}
-  {% else %}
-    {{ title }}
-  {% endif %}
-</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ full_title | strip | escape }}</title>
 <meta name="author" content="{{ author_name }}">
-<meta name="description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
+<meta name="description" content="{{ meta_description | escape }}">
 {% if page.keywords or site.keywords %}
-  <meta name="keywords" content="{% if page.keywords %}{{ page.keywords }}{% else %}{{ site.keywords }}{% endif %}">
+  <meta
+    name="keywords"
+    content="{% if page.keywords %}{{ page.keywords | escape }}{% else %}{{ site.keywords }}{% endif %}"
+  >
+{% endif %}
+{% if page.noindex %}
+  <meta name="robots" content="noindex, follow">
 {% endif %}
 
-{% assign is_blog_post = false %}
-{% if page.url != '/blog/index.html' and page.url contains '/blog/' %}
-  {% unless page.url contains '/tag/' or page.url contains '/category/' %}
-    {% assign is_blog_post = true %}
-  {% endunless %}
+{% if page.og_image %}
+  {% assign image_path = page.og_image | prepend: '/' | prepend: site.baseurl | prepend: site.url %}
+{% elsif page.thumbnail %}
+  {% assign image_path = page.thumbnail | prepend: '/' | prepend: site.baseurl | prepend: site.url %}
+{% elsif site.og_image %}
+  {% assign image_path = site.og_image | prepend: '/' | prepend: site.baseurl | prepend: site.url %}
+{% endif %}
+
+{% if is_article and page.date %}
+  {% assign published = page.date | date_to_xmlschema %}
+  {% if page.last_updated %}
+    {% assign modified = page.last_updated | date_to_xmlschema %}
+  {% else %}
+    {% assign modified = published %}
+  {% endif %}
 {% endif %}
 
 {% if site.serve_og_meta %}
@@ -57,24 +92,17 @@
     listing, which is often the wrong shape for a 1.91:1 social card. Set
     og_image (plus og_image_width/height) on a post to override it.
   {% endcomment %}
-  {% if page.og_image %}
-    {% assign image_path = page.og_image | prepend: '/' | prepend: site.baseurl | prepend: site.url %}
-  {% elsif page.thumbnail %}
-    {% assign image_path = page.thumbnail | prepend: '/' | prepend: site.baseurl | prepend: site.url %}
-  {% else %}
-    {% assign image_path = site.og_image |  prepend: '/' | prepend: site.baseurl | prepend: site.url %}
-  {% endif %}
-  {% capture image_alt %}{% if page.og_image_alt %}{{ page.og_image_alt }}{% elsif page.title %}{{ page.title }}{% else %}{{ title }}{% endif %}{% endcapture %}
+  {% capture image_alt %}{% if page.og_image_alt %}{{ page.og_image_alt }}{% else %}{{ short_title }}{% endif %}{% endcapture %}
 
   <!-- OpenGraph -->
-  <meta property="og:site_name" content="{{ title }}">
-  <meta property="og:type" content="{% if is_blog_post %}article{% else %}website{% endif %}">
-  <meta property="og:title" content="{% if page.title %}{{ page.title }} | {{ title }}{% else %}{{ title }}{% endif %}">
-  <meta property="og:url" content="{{ page.url | prepend: site.baseurl | prepend: site.url | remove_first: 'index.html' }}">
-  <meta property="og:description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
-  {% if page.og_image or page.thumbnail or site.og_image %}
+  <meta property="og:site_name" content="{{ site_title }}">
+  <meta property="og:type" content="{% if is_article %}article{% else %}website{% endif %}">
+  <meta property="og:title" content="{{ short_title | escape }}">
+  <meta property="og:url" content="{{ page_url }}">
+  <meta property="og:description" content="{{ meta_description | escape }}">
+  {% if image_path %}
     <meta property="og:image" content="{{ image_path }}">
-    <meta property="og:image:alt" content="{{ image_alt | strip }}">
+    <meta property="og:image:alt" content="{{ image_alt | strip | escape }}">
     {% if page.og_image_width %}
       <meta property="og:image:width" content="{{ page.og_image_width }}">
     {% endif %}
@@ -82,19 +110,30 @@
       <meta property="og:image:height" content="{{ page.og_image_height }}">
     {% endif %}
   {% endif %}
-  <meta property="og:locale" content="{{ site.lang }}">
+  <meta property="og:locale" content="{{ site.locale | default: 'en_US' }}">
+  {% if published %}
+    <meta property="article:published_time" content="{{ published }}">
+    <meta property="article:modified_time" content="{{ modified }}">
+    <meta property="article:author" content="{{ home_url }}">
+    {% for tag in page.tags %}
+      <meta property="article:tag" content="{{ tag | escape }}">
+    {% endfor %}
+  {% endif %}
 
   <!-- Twitter card -->
   {% comment %}
     Set twitter_card: summary on a post whose only image is too small or the
     wrong shape for a large card (needs roughly 1.91:1 and >=600px wide).
   {% endcomment %}
-  <meta name="twitter:card" content="{% if page.twitter_card %}{{ page.twitter_card }}{% elsif page.og_image or page.thumbnail or site.og_image %}summary_large_image{% else %}summary{% endif %}">
-  <meta name="twitter:title" content="{% if page.title %}{{ page.title }}{% else %}{{ title }}{% endif %}">
-  <meta name="twitter:description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}">
-  {% if page.og_image or page.thumbnail or site.og_image %}
+  <meta
+    name="twitter:card"
+    content="{% if page.twitter_card %}{{ page.twitter_card }}{% elsif image_path %}summary_large_image{% else %}summary{% endif %}"
+  >
+  <meta name="twitter:title" content="{{ short_title | escape }}">
+  <meta name="twitter:description" content="{{ meta_description | escape }}">
+  {% if image_path %}
     <meta name="twitter:image" content="{{ image_path }}">
-    <meta name="twitter:image:alt" content="{{ image_alt | strip }}">
+    <meta name="twitter:image:alt" content="{{ image_alt | strip | escape }}">
   {% endif %}
   {% if site.x_username %}
     <meta name="twitter:site" content="@{{ site.x_username }}">
@@ -242,45 +281,85 @@
     {% capture link %}https://www.zotero.org/{{ site.zotero_username }}{% endcapture %}
     {% assign sameaslinks = sameaslinks | push: link %}
   {% endif %}
-  {% if sameaslinks != blank %}
-    {% assign sameaslinks = sameaslinks | split: '' %}
-  {% endif %}
 
+  {% comment %}
+    Built as Liquid strings and emitted with jsonify, so quotes or
+    backslashes in titles/descriptions can't break the JSON.
+  {% endcomment %}
+  {% capture person_id %}{{ home_url }}#person{% endcapture %}
+  {% capture website_id %}{{ home_url }}#website{% endcapture %}
+  {% if is_article %}
+    {% if page.collection == 'notes' %}
+      {% assign section_name = 'Notes' %}
+      {% assign section_url = '/notes/' | absolute_url %}
+      {% assign article_type = 'TechArticle' %}
+    {% else %}
+      {% assign section_name = site.blog_name | default: 'Blog' %}
+      {% assign section_url = '/blog/' | absolute_url %}
+      {% assign article_type = 'BlogPosting' %}
+    {% endif %}
+    {% if page.keywords %}
+      {% assign ld_keywords = page.keywords | strip_newlines | replace: ', ', ',' | replace: ',', ', ' %}
+    {% else %}
+      {% assign ld_keywords = page.tags | join: ', ' %}
+    {% endif %}
+    {% assign word_count = content | strip_html | number_of_words %}
+  {% endif %}
   <script type="application/ld+json">
     {
-        "author":
+      "@context": "https://schema.org",
+      "@graph": [
         {
-            "@type": "Person",
-            "name": "{{ author_name }}"
+          "@type": "Person",
+          "@id": {{ person_id | jsonify }},
+          "name": {{ author_name | jsonify }},
+          "url": {{ home_url | jsonify }}{% if site.og_image %},
+          "image": {{ site.og_image | prepend: '/' | absolute_url | jsonify }}{% endif %}{% if sameaslinks.size > 0 %},
+          "sameAs": {{ sameaslinks | jsonify }}{% endif %}
         },
-        "url": "{{ page.url | prepend: site.baseurl | prepend: site.url }}",
-        "@type": "{% if is_blog_post %}BlogPosting{% else %}WebSite{% endif %}",
-        "description": "{% if page.description %}{{ page.description }}{% else if site.description %}{{ site.description }}{% endif %}",
-        "headline": "{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}",
-        {% if is_blog_post %}
-        "mainEntityOfPage":
         {
-            "@type": "WebPage",
-            "@id": "{{ page.url | prepend: site.baseurl | prepend: site.url }}"
-        },
-        {% if page.date %}
-        "datePublished": "{{ page.date | date_to_xmlschema }}",
-        "dateModified": "{% if page.last_updated %}{{ page.last_updated | date_to_xmlschema }}{% else %}{{ page.date | date_to_xmlschema }}{% endif %}",
-        {% endif %}
-        {% if image_path %}
-        "image": "{{ image_path }}",
-        {% endif %}
-        "publisher":
+          "@type": "WebSite",
+          "@id": {{ website_id | jsonify }},
+          "url": {{ home_url | jsonify }},
+          "name": {{ site_title | jsonify }},
+          "description": {{ site.description | jsonify }},
+          "inLanguage": {{ site.lang | jsonify }},
+          "author": { "@id": {{ person_id | jsonify }} }
+        }{% if is_article %},
         {
-            "@type": "Person",
-            "name": "{{ author_name }}"
+          "@type": {{ article_type | jsonify }},
+          "@id": {{ page_url | append: '#article' | jsonify }},
+          "headline": {{ page.title | jsonify }},
+          "description": {{ meta_description | jsonify }},
+          "url": {{ page_url | jsonify }},
+          "mainEntityOfPage": {{ page_url | jsonify }},{% if published %}
+          "datePublished": {{ published | jsonify }},
+          "dateModified": {{ modified | jsonify }},{% endif %}{% if image_path %}
+          "image": {{ image_path | jsonify }},{% endif %}{% if ld_keywords != blank %}
+          "keywords": {{ ld_keywords | jsonify }},{% endif %}
+          "wordCount": {{ word_count }},
+          "inLanguage": {{ site.lang | jsonify }},
+          "author": { "@id": {{ person_id | jsonify }} },
+          "publisher": { "@id": {{ person_id | jsonify }} },
+          "isPartOf": { "@id": {{ website_id | jsonify }} }
         },
-        {% endif %}
-        {% if sameaslinks != blank %}
-        "sameAs": {{ sameaslinks }},
-        {% endif %}
-        "name": "{{ author_name }}",
-        "@context": "https://schema.org"
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ home_url | jsonify }} },
+            { "@type": "ListItem", "position": 2, "name": {{ section_name | jsonify }}, "item": {{ section_url | jsonify }} },
+            { "@type": "ListItem", "position": 3, "name": {{ page.title | jsonify }}, "item": {{ page_url | jsonify }} }
+          ]
+        }{% elsif page.url == '/' %},
+        {
+          "@type": "ProfilePage",
+          "@id": {{ home_url | append: '#profile' | jsonify }},
+          "url": {{ home_url | jsonify }},
+          "name": {{ full_title | strip | jsonify }},
+          "mainEntity": { "@id": {{ person_id | jsonify }} },
+          "isPartOf": { "@id": {{ website_id | jsonify }} }
+        }{% endif %}
+      ]
     }
   </script>
 {% endif %}

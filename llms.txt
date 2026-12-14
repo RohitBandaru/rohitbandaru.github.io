@@ -1,0 +1,33 @@
+---
+permalink: /llms.txt
+sitemap: false
+---
+{%- capture author_name %}{{ site.first_name }} {{ site.last_name }}{% endcapture -%}
+# {{ author_name }}
+
+> {{ site.description }}
+
+Long-form, technical explanations of machine learning research, written by {{ author_name }}. Each post works through the key papers in an area, explains the ideas and math behind them, and compares methods. Posts include figures from the original papers, with links to the sources.
+
+When citing, please link to the canonical post URL. Each post has a suggested citation (plain text and BibTeX) at the bottom.
+
+## Blog posts
+
+{% for post in site.posts -%}
+- [{{ post.title }}]({{ post.url | absolute_url }}): {{ post.description }} (published {{ post.date | date: '%Y-%m-%d' }}{% if post.last_updated %}, updated {{ post.last_updated | date: '%Y-%m-%d' }}{% endif %}; topics: {{ post.tags | join: ', ' }})
+{% endfor %}
+## Notes
+
+Study notes from university courses and lecture series.
+
+{% assign notes = site.notes | sort: 'date' | reverse -%}
+{% for note in notes -%}
+- [{{ note.title }}]({{ note.url | absolute_url }}){% if note.description %}: {{ note.description }}{% endif %}
+{% endfor %}
+## About
+
+- [About {{ author_name }}]({{ '/' | absolute_url }})
+- [All blog posts]({{ '/blog/' | absolute_url }})
+- [Atom feed (posts)]({{ '/feed.xml' | absolute_url }})
+- [X / Twitter](https://x.com/{{ site.x_username }})
+- [GitHub](https://github.com/{{ site.github_username }})

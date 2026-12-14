@@ -22,7 +22,7 @@ Masking is more naturally enabled by the transformer architecture. There is a re
 
 By examining these different methods, we'll discuss what makes transformers work for vision.
 
-# [**DINO**](https://arxiv.org/abs/2104.14294)
+## [**DINO**](https://arxiv.org/abs/2104.14294)
 
 This paper (Emerging Properties in Self-Supervised Vision Transformers) by Caron et al. introduces a new self-supervised training method called DINO, which they apply to vision transformers. They argue that transformers are better than CNNs for images with SSL training, more so than with supervised training. Transformers can match the performance of CNNs with supervised training, albeit with more training cost. However, they have more useful properties with SSL training. This follows our intuition that SSL and transformers are a natural combination.
 
@@ -55,7 +55,7 @@ The multi-crop strategy enforces that the inputs be rectangular. This makes this
 
 There are several architectural and training changes applied on top DINO v1 that allow it to scale effectively. Notably, in addition to DINO, they add an [iBOT](https://arxiv.org/abs/2111.07832) loss. This method masks some of the input tokens of the student. In order to combine DINO and iBOT losses, they learn separate heads on the student and teacher for each loss. iBOT does BERT style pretraining of image transformers, which we will also cover in this post.
 
-# [data2vec](https://arxiv.org/abs/2202.03555)
+## [data2vec](https://arxiv.org/abs/2202.03555)
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/ssl-vit/data2vec.png" alt="data2vec architecture" class="image-fluid mx-auto d-block" source="https://arxiv.org/abs/2202.03555"%}
 
@@ -102,7 +102,7 @@ They also introduce inverse block masking. Rather than masking blocks. Blocks ar
 
 They also add a linear attention bias ([ALiBi](https://arxiv.org/abs/2108.12409)). This essentially modifies self attention to increase the bias for query key pairs that are far apart. This enables faster training by providing an inductive bias.
 
-# [Masked Autoencoders Are Scalable Vision Learners](https://arxiv.org/abs/2111.06377)
+## [Masked Autoencoders Are Scalable Vision Learners](https://arxiv.org/abs/2111.06377)
 
 This paper uses a simple autoencoder architecture to learn image representations. Parts of the images are masked, and the model is tasked to predict what is in the masked regions. This model can be trained through this [notebook](https://github.com/ariG23498/mae-scalable-vision-learners/blob/master/mae-pretraining.ipynb).
 
@@ -127,7 +127,7 @@ Having a deep decoder allows for the representations to be more abstract, becaus
 
 Excluding mask tokens from the input and using a lightweight decoder makes this model very efficient to train. Using mask tokens in the encoder also creates a domain shift between pretraining and downstream tasks, which hurts performance. This is because a large portion of the pretraining input will be mask tokens, which is significantly different from what the model will see downstream.
 
-# [**BEiT: BERT Pre-Training of Image Transformers**](https://arxiv.org/abs/2106.08254)
+## [**BEiT: BERT Pre-Training of Image Transformers**](https://arxiv.org/abs/2106.08254)
 
 This approach is most similar to BERT / NLP SSL models.
 
@@ -146,6 +146,6 @@ Why aren’t the tokens used as the input directly? The softmax distribution of 
 
 The transformer training task is named masked image modeling (MIM), as it is designed after BERT's masked language modeling (MLM). 40% of the tokens are masked. Similar to other methods, BEiT masks a large portion of the image to make the pretraining task sufficiently difficult.
 
-# Conclusion
+## Conclusion
 
 The landscape of self-supervised learning for image processing is undergoing a significant transformation. While it originated with Convolutional Neural Networks (CNNs), a strong coupling with transformer-based architectures is emerging and may lead the way for further advancements.

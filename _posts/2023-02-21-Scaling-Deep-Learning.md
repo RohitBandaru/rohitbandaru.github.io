@@ -20,7 +20,7 @@ If you have the resources it can be easy to speed up training by adding more GPU
 
 There are two types of machine learning training parallelization: data parallelism and model parallelism.
 
-# Data Parallelism
+## Data Parallelism
 
 Data parallelism splits a training batch into smaller batches for each GPU. Each GPU has its own copy of the model. Each GPU computes gradients with its own training batch. These gradients are then aggregated across all the GPUs. Each GPU can send its gradients to all other GPUs. For example, if you train with a batch size of 64 and 4 GPUs, each GPU will get a batch size of 16. It will compute gradients for this batch. Once all the GPUs are done with their computations, they can send their gradients to each other. The gradients are then averaged and applied to the model. This allows us to train a model with batch size 64 at the speed of batch size 16. However, there is additional latency in communicating the gradients and synchronizing the GPUs, but it is usually negligible compared to the gradient computations.
 
@@ -38,7 +38,7 @@ $$
 
 The implementation of parallelism can vary between ML frameworks: [PyTorch](https://pytorch.org/tutorials/intermediate/ddp_tutorial.html), [TensorFlow](https://www.tensorflow.org/guide/distributed_training), [Jax](https://jax.readthedocs.io/en/latest/notebooks/Distributed_arrays_and_automatic_parallelization.html#way-batch-data-parallelism)
 
-## Optimal GPU Batch Size
+### Optimal GPU Batch Size
 
 With GPUs, we simply want to minimize the training step time. If we operate the GPUs in the optimal GPU batch size range, we can then just set the number of GPUs to get the optimal mini-batch size. Also, note the GPU batch size has an upper limit from the memory available.
 
@@ -48,7 +48,7 @@ To see how GPU performance relates to speed, I timed the training steps of a Res
 
 We see that the throughput (examples per ms) is maximized at the largest possible batch size. We also see that for batch sizes of less than 2^4 or 16, the throughput is lower. GPUs are inefficient with small batches due to overhead. CPUs perform better in some settings. The takeaway is that we want to maximize the GPU utilization by fitting the largest possible batch. Some libraries have the functionality to search for the largest possible batch size given a GPU and dataset. In the flat region, GPU step time increases linearly with batch size.
 
-## Optimal Mini Batch Size
+### Optimal Mini Batch Size
 
 To optimize the mini-batch size, we will ignore accelerators and just focus on mini-batch gradient descent. Mini batch size is less hardware-dependent and more problem dependent. We will use ImageNet as an example, but the effects of batch size on training should be considered for every new problem.
 
@@ -62,13 +62,13 @@ For points on the dashed line, the number of training steps is halved whenever t
 
 The paper goes into great detail on this relationship and the effects of other factors such as model architecture, optimizers, and datasets. The takeaway for this blog is that if you set the maximum GPU batch size, up to a point, adding additional GPUs will linearly speed up the training of your model.
 
-# Model Parallelism
+## Model Parallelism
 
 This type of parallelism is much less commonly used. It can be used along with data parallelism. Model parallelism is when an ML model is too large to fit in the memory of one device. It is partitioned across multiple devices. This has enabled us to train larger and larger networks. For example, the GPT-3 model is about [350 GB](https://www.reddit.com/r/MachineLearning/comments/gzb5uv/comment/fti44lv/?utm_source=share&utm_medium=web2x&context=3). No single GPU can store the whole model in memory.
 
 There are different ways of achieving model parallelism. You can split the model vertically by layer, or horizontally by splitting the tensors.
 
-## Pipeline Parallelism
+### Pipeline Parallelism
 
 The simplest solution is to process different layers of a neural network on different accelerations. A simple illustration of this:
 
@@ -112,7 +112,7 @@ With backward prioritization, the idle time for GPU 0 is 3 forward passes. This 
 
 What if we want to use more GPUs for data parallelism, but without splitting up the model further? We can simply run pipelines in parallel. For example, we can split the model among four GPUs but duplicate each model split twice. We can then aggregate the gradients of both pipelines in the update. This is often called hybrid model and data parallelism.
 
-## Tensor Parallelism
+### Tensor Parallelism
 
 Instead of splitting the model into layers, we can split the layers themselves. From the [Megatron-LM paper](https://arxiv.org/abs/1909.08053) by Shoeybi et al.:
 
@@ -122,11 +122,11 @@ The input X has to be completely copied for each split of the model. The layer i
 
 An issue with this approach is that the activations are also separated, so you are learning a different model architecture. There is an additional cost in concatenating $$Y_1$$ and $$Y_2$$ for both GPUs. The Megatron-LM architecture is designed to reduce the cost of communicating between GPUs.
 
-# Conclusion
+## Conclusion
 
 We touched the surface on the many tradeoffs, optimizations, and considerations needed for distributed and large scale ML. As models grow larger, it will become more import to understand and keep up to date with this field.
 
-# Additional Resources
+## Additional Resources
 
 [https://www.youtube.com/watch?v=3XUG7cjte2U](https://www.youtube.com/watch?v=3XUG7cjte2U)
 

@@ -54,7 +54,7 @@ Unfortunately many of the most used transformer models are opaque in that the pu
 
 Through looking at these technical reports, you find that they share many of the same architectural improvements. This blog seeks to explain these improvements. I believe it is likely that the closed source transformers (GPT 3+, Gemini, Claude) aren’t that different.
 
-# Normalization
+## Normalization
 
 In part 1, we covered [Pre-LayerNorm](https://rohitbandaru.github.io/blog/Transformer-Design-Guide-Pt1/#normalization). We also see in architectures such as GPT that layer norm is added before and after the feed-forward and attention layers. This change was introduced in [GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf#page=4.84). Generally, adding more normalization is inexpensive and has little downside, but can significantly improve and speed up training.
 
@@ -78,7 +78,7 @@ The difference is that RMSNorm rescales the features, while LayerNorm rescales a
 
 RMSNorm is more efficient than LayerNorm. The memory usage is halved because there is only one learned parameter $$\gamma$$, since $$\beta$$ is dropped. There is also less computation since there is no mean subtraction. These small efficiency gains become significant when applied to transformers with hundreds of billions of parameters. Another possible advantage is that it also constrains the model less, while still keeping the advantages of normalization.
 
-# Activation Functions
+## Activation Functions
 
 The original transformer used ReLU activation functions, which appear only between the two layers of the feed-forward block. Since then, two other activation functions have gained popularity: GeLU and SwiGLU.
 
@@ -86,7 +86,7 @@ Research into activation functions remains largely empirical, with limited theor
 
 > “We offer no explanation as to why these architectures seem to work; we attribute their success, as all else, to divine benevolence.” - Noam Shazeer in “[GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202)”
 
-## [**Gaussian Error Linear Units (GELUs)**](https://arxiv.org/abs/1606.08415)
+### [**Gaussian Error Linear Units (GELUs)**](https://arxiv.org/abs/1606.08415)
 
 GeLU is formally defined as follows:
 
@@ -126,7 +126,7 @@ The GPT-2 [code](https://github.com/openai/gpt-2/blob/master/src/model.py#L26) u
 
 GeLU is used in BERT and GPT models. It is also popular for vision transformers such as ViT-22B.
 
-## [SwiGLU](https://arxiv.org/abs/2002.05202)
+### [SwiGLU](https://arxiv.org/abs/2002.05202)
 
 SwiGLU builds on the [Swish](https://arxiv.org/abs/1710.05941v1) activation function. This is also referred to as SiLU (Sigmoid Linear Unit) in the GeLU paper.
 
@@ -148,7 +148,7 @@ GLU also increases the expressivity of the linear layer. The first linear layer 
 
 SwiGLU is used by many recent LLMs such as Mixtral/Mistral, LLaMA, and Qwen. Gemma uses GeGLU, which was introduced in the same paper as SwiGLU ([GLU Variants Improve Transformer)](https://arxiv.org/abs/2002.05202). GeGLU is a gated linear unit (GLU) variant of GeLU (GELU in place of Swish).
 
-# Position Embedding
+## Position Embedding
 
 In [part 1](https://rohitbandaru.github.io/blog/Transformer-Design-Guide-Pt1/#position-embedding), we covered two basic implementations of position embeddings tested in the "Attention Is All You Need" paper: learned position embeddings and sinusoidal position embeddings. These absolute position embeddings are functions of each token's position in the sequence. While these methods are straightforward, they have notable limitations.
 
@@ -156,7 +156,7 @@ One key challenge is generalizing position embeddings to longer context lengths 
 
 Another limitation is that absolute position embeddings are permutation invariant, which isn't ideal for many applications. This has led to research into relative position embeddings, which encode the positional relationship between pairs of tokens rather than their absolute positions in the sequence.
 
-## Relative Position Encoding
+### Relative Position Encoding
 
 Relative position encoding (RPE) uses the distance between tokens to define an embedding. Absolute position embeddings are simple in that they only require adding an embedding to the input token embeddings of the model. Each token maps to one embedding. With relative position embeddings, there is an embedding for different pairs of tokens. This requires computing the embeddings in the attention operation.
 
@@ -210,11 +210,11 @@ Since relative position is encoded into the attention layers, it possible to use
 
 Relative position embeddings add an inductive bias of translation invariance to the models. Given the scale of the datasets modern transformers are trained on, it seems like this bias would limit the model’s ability to learn. However, as with many results in this post, relative position embedding has empirical advantages in language modeling.
 
-## Attention Biasing
+### Attention Biasing
 
 Relative position embeddings initialize embeddings for each relative position. However this can be simplified by mapping each relative distance to a scalar bias to the attention scores.
 
-### ALiBi
+#### ALiBi
 
 Attention with Linear Biases (ALiBi) is another method of position embedding introduced by [Press et al. 2021](https://arxiv.org/abs/2108.12409).
 
@@ -222,11 +222,11 @@ Attention with Linear Biases (ALiBi) is another method of position embedding int
 
 $$m$$ is a hyperparameter that can be set per attention head. No absolute position embeddings are added. This method adds a strong inductive bias for locality. The attention scores decay with relative distance. Since there are no learned parameters for position this bias can generalize to longer sequence lengths during inference. The biases can be extended indefinitely.
 
-### T5
+#### T5
 
 The T5 models introduced by [Raffel et al. 2019](https://arxiv.org/abs/1910.10683), also utilize relative biases, but make these learned parameters that are shared among all the layers. Rather than setting a single hyperparameter $$m$$, each relative distance maps to a learnable scalar bias value. This is more parameter efficient when compared to RoPE since the biases are shared across all layers, and they are scalars rather than embeddings.
 
-## [RoPE](https://arxiv.org/abs/2104.09864)
+### [RoPE](https://arxiv.org/abs/2104.09864)
 
 While relative position embeddings improve model performance, they require modifying the attention operation with position bias, adding computational complexity and memory overhead. Rotary Position Embedding (RoPE), introduced in the RoFormer paper by [Su et al. 2021](https://arxiv.org/abs/2104.09864), offers an elegant solution by encoding relative position directly into the queries and keys. This approach keeps the attention operation unchanged by leveraging mathematical properties to achieve the same benefits more efficiently.
 
@@ -310,7 +310,7 @@ We’ll now revisit the $$\theta$$ parameters to understand how they affect long
 
 RoPE is still periodic like the sinusoidal absolute position embedding in the original transformer. However the difference is that it is periodic in the relative positions, not the absolute positions. The translation invariance significantly improves performance, but there is still room for improvement in the periodicity of the relative positions. Several approaches can be used to help RoPE perform better at long context inference.
 
-### Positional Interpolation
+#### Positional Interpolation
 
 [Tian et al. 2023](https://arxiv.org/abs/2306.15595) introduces a simple method to improve RoPE's extrapolation capabilities. For models trained with context length $$L$$ that need to handle longer contexts $$L'$$ during inference, RoPE can be rescaled using:
 
@@ -322,7 +322,7 @@ This rescaling reduces the rotation applied to each token embedding. Though this
 
 Another solution is to pretrain with scaled RoPE from the start. This approach was explored in [Zhang et al. 2023](https://arxiv.org/abs/2309.16039) and implemented in [Llama 3](https://arxiv.org/abs/2407.21783). By setting the base frequency $$b$$ to 500,000, they achieved effective inference with context lengths of 32k. While this offers a simple solution, it may limit the model's ability to learn proper processing of higher relative positions during training.
 
-### YaRN
+#### YaRN
 
 [Peng et al. 2023](https://arxiv.org/abs/2309.00071) improves on positional interpolation (PI) by scaling different RoPE frequencies differently. They hypothesize that PI hurts high frequency dimensions by changing the wavelengths by a significant portion. They adapt to this by scaling high frequencies less, and low frequencies more. As we previously discusses, the low frequency components are the most important to avoid periodicity.
 
@@ -340,7 +340,7 @@ This method in used in [DeepSeek-V3](https://arxiv.org/abs/2412.19437) and [Qwen
 - [Extending the RoPE - EleuterAI](https://blog.eleuther.ai/yarn/)
 - [LLaMA explained: KV-Cache, Rotary Positional Embedding, RMS Norm, Grouped Query Attention, SwiGLU - Umar Jamil](https://www.youtube.com/watch?v=Mn_9W1nCFLo)
 
-# Efficient Attention
+## Efficient Attention
 
 The $$N^2$$ complexity of self-attention has long been considered a major bottleneck. There has been a lot of research into sparse attention methods, such as [BigBird](https://arxiv.org/abs/2007.14062) and [Sparse Transformers](https://arxiv.org/abs/1904.10509). While these methods enhance efficiency through sparse attention patterns, they come at the cost of model performance. Because of this, we don’t see these methods adopted in frontier LLMs.
 
@@ -354,7 +354,7 @@ A key limitation is that distant tokens cannot communicate directly. Information
 
 SWA has emerged as a powerful and practical method for improving transformer efficiency. It has been gaining more traction in LLMs than other sparse attention approaches. SWA typically uses a large window size - usually half the global context length. This makes it more similar to global attention than sparse/local attention. However, it still offers substantial benefits. It halves both the KV cache size during inference. Additionally, it reduces the attention computation during both training and inference. SWA also avoids the issues of position embedding extrapolation by capping the maximum relative positions in the attention operation.
 
-## FlashAttention
+### FlashAttention
 
 FlashAttention ([Dao et al. 2022](https://arxiv.org/abs/2205.14135)) is an optimization to the computation of the attention operation. They are designed to be completely accurate in their results, but more efficiently run on GPUs. We will focus on [FlashAttention-2](https://arxiv.org/abs/2307.08691), which has several significant improvements. [FlashAttention-3](https://arxiv.org/abs/2407.08608) is another optimization, however, it is designed specifically for NVIDIA GPUs.
 
@@ -366,7 +366,7 @@ GPUs have two types of memory: slow but large HBM (high bandwidth memory) and sm
 
 We will review two prerequisite topics before covering FlashAttention.
 
-### Block Matrix Multiplication (BMM)
+#### Block Matrix Multiplication (BMM)
 
 [Block matrix multiplication](https://mathworld.wolfram.com/BlockMatrix.html) enables matrix multiplications to be parallelized by splitting the inputs into blocks and concatenating output blocks. If we are trying to compute $$C=AB$$, a certain output block requires a subset of rows from $$A$$ and subset of columns from $$B$$. We can just take the input blocks containing these rows and columns, rather than reading the entire matrix into memory.
 
@@ -387,7 +387,7 @@ Computing an output block doesn't require reading all the required input blocks 
 
 Parallel GPU cores can compute different output blocks while only reading the required input blocks. Attention is just two matrix multiplications $$S = QK^\top$$ and $$O = P V$$ and a softmax. FlashAttention takes advantage of the BMM algorithm to compute this more efficiently.
 
-### Online Softmax
+#### Online Softmax
 
 With BMM, we can compute matrix multiplications block by block without needing any global information. However, there is a challenge in integrating softmax into this framework since it requires normalizations which need to be calculated globally from all blocks.
 
@@ -419,7 +419,7 @@ Through this optimization, we've reduced the softmax computation from three line
 
 There are two main changes to attention implemented in FlashAttention: tiling and recomputation.
 
-### Tiling
+#### Tiling
 
 We can reduce the number of memory reads and writes by fusing operations together. With two separate operations, the data will be read twice and written twice. If the operations can be fused together, there will be only one read and write. However, we have to consider that we are working with very large matrices and using highly parallelized computation. Block matrix multiplication along with online softmax enables us to compute attention in pass without writing the full matrix to memory.
 
@@ -427,7 +427,7 @@ With tiling, we restructure the attention operation to load data block by block 
 
 With fused operations you are trading accessibility of the code for efficiency. Simple matrix operations for attention (like multiplications and softmax) are easy to understand and modify. However, when running attention at scale, implementing an optimized fused version makes practical sense. Currently, billions of dollars are being spent running attention. It is important that we make this operation as efficient as possible.
 
-### Recomputation
+#### Recomputation
 
 Typically, the attention matrix is stored in HBM during the forward pass for use in the backward pass. FlashAttention takes a different approach. It recomputes the attention matrix during the backward pass instead of storing it. While this requires computing the attention matrix twice, it eliminates the need to write the large matrix to memory.
 
@@ -443,7 +443,7 @@ $$
 
 This small trick reduces the memory writes from the forward pass by half.
 
-### Algorithm
+#### Algorithm
 
 **Forward Pass**
 
@@ -490,7 +490,7 @@ FlashAttention achieves its performance improvements through careful memory mana
 - [FlashAttention - Tri Dao - Stanford MLSys #67](https://www.youtube.com/watch?v=gMOAud7hZg4)
 - [Slides](https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1244/slides/cs224n-2024-lecture18-deployment-and-efficiency.pdf#page=6.00)
 
-# Mixture of Experts (MOE)
+## Mixture of Experts (MOE)
 
 Mixture of Experts (MoE) is transformer architectural change applied to all of the feed-forward blocks. Rather than having one feed-forward module in each transformer block, there are multiple parallel feed-forward blocks. A gating network selects among these blocks. These blocks are considered experts that specialize in different things. Multiple blocks are selected and the output embeddings are added together, creating a mixture.
 
@@ -511,7 +511,7 @@ The number of selected experts $$k$$ is chosen to be small (typically 2) to achi
 
 We want all $$n$$ experts to be utilized with roughly equal frequency. In the worst case, the same $$k$$ experts are selected for every input, and the remaining experts are just a waste of space. While each input should activate only a few experts, we want to ensure that all experts are activated with roughly equal frequency over the entire training set. We want to encourage diversity in expert selection. Different MoE implements achieve this differently.
 
-## Sparsely Gated MoE (2017)
+### Sparsely Gated MoE (2017)
 
 [Shazeer et al. 2017](https://arxiv.org/abs/1701.06538) introduces mixture of experts for language modeling, however, using LSTMs instead of transformers.
 
@@ -557,13 +557,13 @@ MoE also requires careful handling in multi-device training setups. Through expe
 
 The auxiliary loss is calculated separately for each MoE layer in the transformer.
 
-## GShard
+### GShard
 
 [GShard](https://arxiv.org/abs/2006.16668) (Lepikhin et al. 2020) applies MoE to transformer, also with k=2 experts. Each expert implements the same two-layer MLP architecture used in standard transformers. GShard uses a simpler auxiliary loss term to encourage expert diversity. It is simply $$\frac{c_e}{S}m_e$$ where $$e$$ is a particular expert. This loss is averaged across all experts. $$c_e/S$$ is the fraction of the $$S$$ tokens routed to expert $$e$$. This is not differentiable because $$c_e$$ is determined by the top k operator. This ratio acts as a weight on the mean weight of the expert $$m_e$$ which is differentiable. The authors were able to train very large MoE transformer models while using this loss to balance tokens between experts.
 
 The expert with the highest score is selected first. For the second expert, rather than choosing the next highest score, the system randomly samples from the remaining experts. This random selection promotes diversity, functioning similarly to the Gaussian noise term.
 
-## Switch Transformer
+### Switch Transformer
 
 [Fedus et al. 2022](https://arxiv.org/abs/2101.03961) applies MoE to transformers with some simplifications compared to the 2017 paper. They only use one expert by setting $$k$$ to 1. Instead of having separate loading balancing and importance losses, they use one auxiliary loss term (same loss as GShard):
 
@@ -573,9 +573,9 @@ $$
 
 $$f_i$$ is the fraction of tokens routed to expert $$i$$ and $$P_i$$ is the fraction of router probability routed to expert $$i$$. These are among all tokens in a batch. $$f_i$$ is analogous to the load balancing loss and $$P_i$$ is analogous to the importance loss. $$P$$ is differentiable, while $$f_i$$ is not. The loss works because $$f_i$$ is treated as a weight on a differentiable loss. The multiplication with $$N$$ ensures that the optimal loss is the same with different numbers of experts.
 
-## Frontier LLMs
+### Frontier LLMs
 
-### Mixtral
+#### Mixtral
 
 MoEs gained significant popularity in LLMs with the [Mixtral](https://arxiv.org/pdf/2401.04088.pdf) paper from Mistral AI. The model uses 8 experts but selects only 2 for each computation, with SwiGLU serving as the expert function. The MoE block operates as follows, where $$x$$ represents input token embeddings and $$y$$ represents output token embeddings:
 
@@ -585,7 +585,7 @@ $$
 
 While the paper doesn't detail the exact auxiliary loss, the Hugging Face [implementation](https://github.com/huggingface/transformers/blob/main/src/transformers/models/mixtral/modeling_mixtral.py#L886) extends the Switch Transformer loss to work with any number of selected experts.
 
-### DeepSeek
+#### DeepSeek
 
 DeepSeek shares more [details](https://arxiv.org/abs/2401.06066) in how they train their MoE models. They do not use an auxiliary loss. Instead, they add a bias term $$b_i$$ to the scores of each expert. At the end of each training step, they update the biases by $$\gamma$$, which they term as the bias update speed. If the expert is overloaded, the bias is subtracted. If it is underloaded, it is added. This is heuristic method that avoids the challenges of optimizing an auxiliary loss.
 
@@ -605,7 +605,7 @@ MoE represents one of the most significant improvements to the transformer archi
 - Mixtral MoE inference [code](https://github.com/mistralai/mistral-inference/blob/main/src/mistral_inference/moe.py)
 - DeepSeek-V3 MoE inference [code](https://github.com/deepseek-ai/DeepSeek-V3/blob/main/inference/model.py#L331)
 
-# KV Cache
+## KV Cache
 
 Modern transformer architectures have introduced several innovations to improve decoding efficiency, especially for handling long sequences and reducing memory usage during inference. These improvements are essential when deploying large language models in production environments with limited computational resources.
 
@@ -622,11 +622,11 @@ During the prefill step, a KV cache is generated, containing the attention key a
 
 The quadratic growth of KV cache with context length presents a significant scaling constraint. When we say a model uses a KV cache, it means the keys and values from previous tokens are preserved during the decoding process. The KV cache can have significant memory utilization as the number of tokens increases. However, the KV caching mechanism means that for the same model and hardware, more tokens can be processed during inference than during training.
 
-# MQA/GQA
+## MQA/GQA
 
 Multi Query Attention (MQA) and Group Query Attention (GQA) are architectural changes to the attention layers of the model. These methods slightly hurt the model’s performance, but enable more efficient decoding.
 
-## Multi Query Attention (MQA)
+### Multi Query Attention (MQA)
 
 Multi-Query Attention was introduced in the paper [Fast Transformer Decoding: One Write-Head is All You Need](https://arxiv.org/abs/1911.02150).
 
@@ -638,7 +638,7 @@ MQA trades a minor decrease in model performance for substantial memory efficien
 
 Multi query attention maybe more aptly named single key and value attention, since MHA already has multiple queries. The difference is that MQA doesn’t have multiple keys and values.
 
-## Group Query Attention (GQA)
+### Group Query Attention (GQA)
 
 Group-Query Attention was introduced in the paper [GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://arxiv.org/abs/2305.13245)
 
@@ -652,6 +652,6 @@ There is reduced computational cost in that $$g$$ keys and values need to be com
 
 GQA is currently more popular as it offers a tunable tradeoff between efficiency and quality. MQA is a special case of GQA where the number of groups is 1. Both MQA and GQA take advantage of the fact that in attention the number of keys/values and queries are not required to be the same.
 
-# Conclusion
+## Conclusion
 
 This blog post is meant to bridge the gap between "Attention Is All You Need" and frontier LLMs. While the transformer architecture has evolved significantly over the years, the original design remains remarkably relevant and far from obsolete. Very few architectural changes have been universally adopted. Individual transformer applications make different design decisions, but the transformer itself has remained universal. There have also been challengers to the transformer architecture, such as [Mamba](https://arxiv.org/abs/2312.00752) . For the time being, I expect that the transformer is here to stay.

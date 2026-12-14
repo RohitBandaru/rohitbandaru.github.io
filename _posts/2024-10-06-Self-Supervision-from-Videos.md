@@ -17,7 +17,7 @@ Contrastive learning is limited by its dependence on data augmentations. These a
 
 {% include figure.liquid loading="eager" path="assets/img/blog/video-ssl/contrastive_ssl.png" alt="Contrastive SSL" width=500 %}
 
-{% include figure.liquid loading="lazy" path="assets/img/blog/video-ssl/Purushwalkam.png" caption="Example showing that cropping can remove semantic information in images." source="https://arxiv.org/abs/2007.13916"%}
+{% include figure.liquid loading="lazy" path="assets/img/blog/video-ssl/Purushwalkam.png" alt="Random crops of an image that lose the semantic content of the original object" caption="Example showing that cropping can remove semantic information in images." source="https://arxiv.org/abs/2007.13916"%}
 
 Example from [Purushwalkam et al](https://arxiv.org/abs/2007.13916) showing that cropping can remove semantic information in images.
 
@@ -25,27 +25,27 @@ Many AI researchers believe that humans learn through self-supervised learning. 
 
 The blog post explores whether video can improve self supervised computer vision models. We look at some papers with different approaches to the problem.
 
-# Image vs Video Representations
+## Image vs Video Representations
 
 Image and video representations are two distinct research problems. Image representation learning aims to learn fixed-size embeddings of images, while video representation learning aims to learn fixed-size embeddings of videos. There are many papers on applying contrastive learning techniques to videos; however, these involve applying data augmentations to videos. In this post, we will also discuss using videos to learn image representations so that we can utilize the concept of obtaining natural data augmentations from videos.
 
-# Learning Video Representations
+## Learning Video Representations
 
 Video representation learning can be understood through its downstream tasks. One of the most common datasets is [Kinetics](https://www.deepmind.com/open-source/kinetics). Which consists of short clips of human actions which are to be classified into classes such as “saluting” and “cutting cake”.
 
-## [Spatiotemporal Contrastive Video Representation Learning](https://arxiv.org/abs/2008.03800)
+### [Spatiotemporal Contrastive Video Representation Learning](https://arxiv.org/abs/2008.03800)
 
 This work is very similar to [SimCLR](https://rohitbandaru.github.io/blog/Self-Supervised-Learning/#simclr). It uses contrastive learning to learn representations of videos. Like SimCLR, InfoNCE loss is used to bring closer the representations of positive pairs and repel those of negative pairs. Positive pairs are data augmentations of the same video. There are two main differences with SimCLR:
 
-{% include figure.liquid loading="lazy" path="assets/img/blog/video-ssl/cvrl.png" source="https://arxiv.org/abs/2008.03800" %}
+{% include figure.liquid loading="lazy" path="assets/img/blog/video-ssl/cvrl.png" alt="CVRL architecture: contrastive video representation learning with temporally and spatially augmented clips and a 3D-ResNet encoder" source="https://arxiv.org/abs/2008.03800" %}
 
-### 1) 3D CNN model architecture for the video encoder to produce representations
+#### 1) 3D CNN model architecture for the video encoder to produce representations
 
 3D-ResNets are used instead of 2D-ResNets.
 
 This is a natural extension of CNNs to handle video that treats time as a third dimension. This architecture obtains a fixed-size representation from a fixed number of frames of a certain resolution.
 
-### 2) Spatiotemporal data augmentations
+#### 2) Spatiotemporal data augmentations
 
 In addition to the standard image data augmentations used in other contrastive SSL methods (color jittering, cropping, etc.), the authors add spatial and temporal augmentations. These are designed specifically for videos. It is important to carefully design the data augmentations used for videos. If the augmentations are too aggressive, the representations will be invariant to useful information. If the augmentations are too weak, the representations may learn trivial solutions.
 
@@ -63,11 +63,11 @@ This paper is a great example of how image SSL techniques can be extended to vid
 2. Temporal data augmentations can still destroy some temporal information in the video, especially fine-grained details.
 3. Spatial data augmentations such as cropping are required and can be used to learn unwanted spatial invariances.
 
-# Learning Image Representations from Video
+## Learning Image Representations from Video
 
-## [Self-Supervised Learning of Video-Induced Visual Invariances (VIVI)](https://arxiv.org/abs/1912.02783)
+### [Self-Supervised Learning of Video-Induced Visual Invariances (VIVI)](https://arxiv.org/abs/1912.02783)
 
-{% include figure.liquid loading="lazy" path="assets/img/blog/video-ssl/vivi.png" source="https://arxiv.org/abs/1912.02783"%}
+{% include figure.liquid loading="lazy" path="assets/img/blog/video-ssl/vivi.png" alt="VIVI framework: frame- and shot-level self-supervision on YouTube-8M videos for learning image representations" source="https://arxiv.org/abs/1912.02783"%}
 
 They developed a video-based self-supervised learning framework for image representations and evaluated it on the [VTAB](https://ai.googleblog.com/2019/11/the-visual-task-adaptation-benchmark.html) image representation benchmark.
 
@@ -77,7 +77,7 @@ Shot embeddings are defined as pooled (mean pooled or attention pooled) frame em
 
 This paper uses co-training with the ImageNet supervised classification task. There is a long way to go since YouTube-8M is much larger than ImageNet, so ImageNet should not be needed for good results. This gap may be due to the data itself. ImageNet is a relatively clean dataset where the object in each image is usually centered. Video frames from YouTube are much noisier.
 
-## [**Demystifying Contrastive Self-Supervised Learning: Invariances, Augmentations and Dataset Biases**](https://arxiv.org/abs/2007.13916)
+### [**Demystifying Contrastive Self-Supervised Learning: Invariances, Augmentations and Dataset Biases**](https://arxiv.org/abs/2007.13916)
 
 In this paper, the authors observe that the cropping required for contrastive SSL hurts performance on downstream tasks such as object detection. They make a distinction between scene-centric and object-centric datasets. ImageNet is object-centric, which means that a single object is presented in the image and it is centered. The data in video often contains multiple objects in different parts of the frame. For certain tasks, ImageNet is a far superior training dataset due to this bias.
 
@@ -85,7 +85,7 @@ They pretrain and evaluate an SSL model (MOCOv2) with the MSCOCO dataset (scene-
 
 This shows that for scene-centric evaluation tasks like object detection, cropping while pretraining is harmful.
 
-{% include figure.liquid loading="lazy" path="assets/img/blog/video-ssl/video-moco.png" source="https://arxiv.org/abs/2007.13916"%}
+{% include figure.liquid loading="lazy" path="assets/img/blog/video-ssl/video-moco.png" alt="Object-centric vs scene-centric pretraining with MoCo on video frames using temporal transformations and region tracking" source="https://arxiv.org/abs/2007.13916"%}
 
 To replace cropping, videos can be used to get “temporal transformations”.
 
@@ -105,11 +105,11 @@ This contrastive learning setup uses the whole frame, but the authors want to tr
 
 They use region tracking to make the frames of the video object-centric. They track the same object across multiple frames and use these cropped versions of the frames. This way, the model learns how objects change in a video while ignoring the scene-wide changes. For example, the position of an object in a scene is ignored.
 
-# [VideoMAE](https://arxiv.org/abs/2203.12602)
+## [VideoMAE](https://arxiv.org/abs/2203.12602)
 
 This work extends the [MAE](https://arxiv.org/abs/2111.06377) work ([SSL with Vision Transformers blog post](https://rohitbandaru.github.io/blog/SSL-with-Vision-Transformers/#masked-autoencoders-are-scalable-vision-learners)) to video. Rather than using contrastive learning, masked patches are predicted in the video.
 
-{% include figure.liquid loading="lazy" path="assets/img/blog/video-ssl/videomae.png" source="https://arxiv.org/abs/2203.12602"%}
+{% include figure.liquid loading="lazy" path="assets/img/blog/video-ssl/videomae.png" alt="VideoMAE architecture: tube masking of space-time cubes with a ViT encoder and decoder reconstructing masked video" source="https://arxiv.org/abs/2203.12602"%}
 
 The video is represented as a 3D image. The video is split into cubes (in this paper, it's size 2 × 16 × 16). These cubes are treated like patches in ViT, but with an added time dimension. Each cube in the video is linearly projected and treated as a token embedding in the transformer. A position embedding is also added to the cube embedding. These cubes are treated as tokens in the transformer.
 
@@ -123,13 +123,13 @@ Many other video SSL methods utilize image data in addition to video data. Howev
 
 This work leverages the flexibility of the transformer architecture to directly predict elements of the video. This is simpler in that it does not require tracking objects, constructing triplets, or applying data augmentations. It is closer to how language models are trained. This also allows producing image representations and video representations, unlike the CNN methods. This is because the number of input frames to the transformer is variable.
 
-# Conclusion
+## Conclusion
 
 Video lags behind images in representation learning for several reasons. While videos contain more information than static images, this information is spread across a much larger volume of data, making it computationally inefficient to process. The first frame of a video provides substantial information. You can learn what objects are present in the scene and the setting of the video. Subsequent frames offer diminishing returns. Future frames might just have one object moving across the frame. Because of this temporal redundancy, images are more information-dense than videos. Language models are more advanced than image models because language is a significantly more information-dense modality. Videos are an additional order of magnitude less information-dense than images. Data quality also plays a role. Video datasets, though vast, often lack the curated quality of image datasets like ImageNet, impacting the performance of video-based models. These challenges make it harder to build effective models with only video.
 
 Looking ahead, progress in video-based AI will be driven by improved datasets, advancements in computational power, and novel modeling techniques. As these developments unfold, we can expect more sophisticated vision models that effectively incorporate video data, bridging the current gap between image and video understanding in AI systems. This may unlock new capabilities in computer vision models.
 
-### Datasets
+#### Datasets
 
 [ImageNet](https://www.image-net.org/): 1,000,000 images, 1000 classes
 

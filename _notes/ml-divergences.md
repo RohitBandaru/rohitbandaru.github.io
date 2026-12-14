@@ -19,7 +19,7 @@ We are only considering discrete distributions. For continuous distributions we 
 
 In ML, we typically use $$P(x)$$ to represent the true distribution from the real world, which remains fixed. $$Q(x)$$ represents our model's distribution that we aim to fit. KL is asymmetric, so the order in which we put these two functions is important.
 
-## Forward KL
+### Forward KL
 
 $$
 D_{KL}(P||Q) = \sum_xP(x)\log\frac{P(x)}{Q(x)}
@@ -30,7 +30,7 @@ $$
 
 ![[source](https://blog.evjang.com/2016/08/variational-bayes.html) (Eric Jang blog)](/assets/img/notes/ml-divergences/forward-kl-mode-covering.png)
 
-## Reverse KL
+### Reverse KL
 
 $$
 D_{KL}(Q||P) = \sum_xQ(x)\log\frac{Q(x)}{P(x)}
@@ -41,7 +41,7 @@ $$
 
 ![[source](https://blog.evjang.com/2016/08/variational-bayes.html) (Eric Jang blog)](/assets/img/notes/ml-divergences/reverse-kl-mode-seeking.png)
 
-## Information Theory Interpretation
+### Information Theory Interpretation
 
 KL has an information theory interpretation as relative entropy. When comparing distributions $$A$$ and $$B$$, $$D_{KL}(A\Vert B)$$ represents the expected number of extra bits needed to encode samples from distribution $$A$$ using a code that was optimized for distribution $$B$$.
 
@@ -61,17 +61,17 @@ $$
 
 where $$H(P,Q)$$ is the cross-entropy between $$P$$ and $$Q$$, and $$H(P)$$ is the entropy of $$P$$. This formulation reveals that minimizing KL divergence is equivalent to minimizing cross-entropy when the true distribution $$P$$ is fixed. Many ML models are trained to minimize cross entropy.
 
-# Properties
+## Properties
 
 Here we will discuss the favorable mathematical properties of KL divergence. We will aim to convince ourselves that KL is unique in satisfying our desired properties.
 
 We are getting these properties from [https://blog.alexalemi.com/kl.html](https://blog.alexalemi.com/kl.html)
 
-## Continuous
+### Continuous
 
 Discontinuities don’t make sense in this context and also make it difficult to optimize as the divergence would become non differentiable. We require a divergence measure that is continuous for non negative inputs.
 
-## Non-Negative
+### Non-Negative
 
 Negative divergence does not make sense in the same way a negative distance does not. We also want the property that the divergence is only 0 when both probabilities are equal.
 
@@ -91,7 +91,7 @@ $$
 
 The intuition behind this is that log ratio can take positive and negative values, but the weight ensures the more positive values dominate. The weighing term is necessary for this measure to be nonnegative.
 
-## Monotonic
+### Monotonic
 
 If we update $$Q(X)$$ in one direction, increasing or decreasing the probability, the divergence with respect to $$P(X)$$ should only move in one direction. Intuitively, the divergence should increase as the difference from $$P(X)$$ increases, and decrease as $$Q(X)$$ gets closer to $$P(X)$$.
 
@@ -103,11 +103,11 @@ $$Q_2(X)$$ puts all the weight on 2 events: $$[0.5,0.5,0,0,0]$$
 
 The divergence with $$Q_2$$ should be greater than with $$Q_1$$
 
-## Reparameterization Invariant
+### Reparameterization Invariant
 
 This means that the units of the input $$X$$ should not affect the value of the divergence. This is important since we want to measure the difference in probability. Probability has no units. Most divergence measures meet this property since they work with probability distributions $$P(X)$$ and $$Q(X)$$ and do not access $$X$$ itself.
 
-## Decomposable
+### Decomposable
 
 Let’s say we have two joint distributions $$P(X,Y)$$ and $$Q(X,Y)$$. Recall the chain rule of probability: $$P(X,Y) = P(X\vert Y)P(Y)$$. We want our divergence measure to decompose in this way:
 
@@ -133,11 +133,11 @@ $$
 
 Many divergence measures share properties like monotonicity, continuity, and reparameterization invariance. However, KL divergence stands out because it is linearly decomposable. This unique property requires both the logarithmic form for decomposability and the specific KL form for non-negativity.
 
-# Alternatives to KL Divergence
+## Alternatives to KL Divergence
 
 We will go through some alternative divergence measures and why they are insufficient. We want to show that they all break one of the desirable properties of the KL divergence.
 
-## $$L_p$$ Norm
+### $$L_p$$ Norm
 
 The simplest divergence measure is to just take the difference between the probability values.
 
@@ -149,7 +149,7 @@ We can set $$p$$ to be different values to represent different norms such as L1 
 
 This is not decomposable.
 
-## Total Variation Distance
+### Total Variation Distance
 
 TV is formally defined as the max difference between the probability distributions over subsets $$F$$ of possible events ($$F$$ is the set of all subsets, $$A$$ is the optimal subset to maximize the probability difference):
 
@@ -198,7 +198,7 @@ $$
 
 This is not decomposable.
 
-## Wasserstein
+### Wasserstein
 
 Also known as earth mover’s distance (EM), this represents the amount of probability mass that needs to be moved to change one distribution into another.
 
@@ -224,7 +224,7 @@ However, EM better handles cases where one of the probability distributions is z
 
 This is especially relevant for generative modeling. The [WGAN](https://arxiv.org/abs/1701.07875) paper argues that EM is superior for GANs. This is because WGAN is fully continuous and does not have the discontinuity that KL has when the denominator is 0. This occurs when the supports of the generator and discriminator are mismatched. This happens because each distribution lies in a low dimensional manifold of a high dimensional latent space.
 
-## Jensen-Shannon
+### Jensen-Shannon
 
 Jensen-Shannon divergence is a symmetric version of KL divergence. It is the sum of the forward KL of each distribution with respect to $$M$$, which is the average of the two distributions.
 
@@ -234,7 +234,7 @@ $$
 
 The usage of a combined probability distribution makes it impossible to decompose this.
 
-## $$f$$-Divergence
+### $$f$$-Divergence
 
 $$f$$-divergence is class of divergences which can be formulated as follows:
 
@@ -277,7 +277,7 @@ While $$f = \log(x)$$ is linearly decomposable by replacing the weighting distri
 
 Other divergences: $$\chi^2$$-divergence, Squared Hellinger distance, Le Cam distance, [Renyi Divergence](https://en.m.wikipedia.org/wiki/R%C3%A9nyi_entropy#R%C3%A9nyi_divergence)
 
-# Sources
+## Sources
 
 https://dibyaghosh.com/blog/probability/kldivergence/
 

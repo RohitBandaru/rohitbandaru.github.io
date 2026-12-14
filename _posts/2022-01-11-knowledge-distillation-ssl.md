@@ -11,7 +11,7 @@ toc:
 
 [Self-supervised learning](/blog/Self-Supervised-Learning/) (SSL) methods have been shown to effectively train large neural networks with unlabeled data. These networks can produce useful image representations that can exceed the performance of supervised pretraining on downstream tasks. However, SSL is not effective with smaller models. This limits applications where computational power is limited, such as edge devices. Knowledge distillation (KD) is a popular method to train a smaller student network from a larger and more powerful teacher network. The [SEED](https://arxiv.org/abs/2101.04731) paper by Fang et al., published in ICLR 2021, applies knowledge distillation to self-supervised learning to pretrain smaller neural networks without supervision. In this post, we will discuss self-supervised learning and knowledge distillation and how they are unified in SEED.
 
-# Self-supervised Learning
+## Self-supervised Learning
 
 Self-supervised learning is a form of unsupervised learning. Self-supervision refers to labels that are generated from the data itself rather than manual annotations (ex: images vs class labels). Different SSL methods have different tasks that are used for the self-supervision.
 
@@ -41,7 +41,7 @@ $$
 \end{equation}
 $$
 
-## MoCo
+### MoCo
 
 [MoCo](https://arxiv.org/abs/1911.05722) (momentum contrast) by He et al. implements contrastive SSL by keeping a queue of examples. The queue allows for a large number of negative examples to be used in the contrastive loss The momentum encoder is trained at the same time as the encoder in a bootstrapped fashion. They must have identical architectures for the momentum update to occur.
 
@@ -57,7 +57,7 @@ $$
 
 MoCo is very effective in pretraining large neural networks for many downstream tasks. SEED aims to extend this for smaller networks.
 
-# Knowledge Distillation
+## Knowledge Distillation
 
 In knowledge distillation ([Hinton et al.](https://arxiv.org/abs/1503.02531), [Buciluǎ et al.](https://www.cs.cornell.edu/~caruana/compression.kdd06.pdf)), a large teacher model is used to train a smaller and more efficient student model. It is useful in the case that a large neural network can perform well on a task, but a small network cannot be directly trained to high accuracy. This makes it relevant to SSL, where only large neural networks have strong performance.
 
@@ -85,7 +85,7 @@ The soft targets can be made softer by increasing the temperature of the softmax
 
 Distillation can use unlabeled data. Once a model is trained, it can be used to produce soft labels for a large unsupervised dataset. This can be larger than the initial labeled dataset and effectively train the student network on a much larger dataset.
 
-# Knowledge Distillation for SSL
+## Knowledge Distillation for SSL
 
 Knowledge distillation aims to transfer dark knowledge between models. Self-supervised learning aims to increase the dark knowledge learned by a model. When training a model on a supervised classification objective, it will not need to learn information that does not help with classification. The objective limits what the model learns. Self-supervised learning methods are designed to be general and not task specific.
 
@@ -95,13 +95,13 @@ One way to apply KD to SSL is to train the teacher on a SSL objective and then a
 
 Although it is simple to apply knowledge distillation on a supervised downstream task, you cannot directly apply it to the self-supervised training objective. This is because SSL models do not output classification predictions. SSL models output feature representations of the input. Training a student network to match these feature representations would not be effective. Self-supervised training involves optimizing with an objective on top of the representations.
 
-# SEED
+## SEED
 
 In the [SEED](https://arxiv.org/abs/2101.04731) paper, the authors propose a self-supervised approach to knowledge distillation. It uses a contrastive objective on the representations.
 
 This will allow knowledge distillation to occur before the downstream task. The method produces an SSL trained student network that can be efficiently fine-tuned on downstream tasks. SEED extends self-supervision to smaller models allowing us to compress SSL models to use in more applications.
 
-## Method
+### Method
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/distillation_ssl/seed.png" caption="SEED" alt="SEED" source="https://arxiv.org/abs/2101.04731" %}
 
@@ -115,7 +115,7 @@ This will allow knowledge distillation to occur before the downstream task. The 
 
 5. Apply the self-supervised SEED loss, using the student and teacher vectors, and the instance queue. The student and teacher vectors are each compared to every embedding in the queue, to produce two similarity vectors. A cross-entropy loss is applied between the similarity vectors The student network is trained to produce vectors that have the same similarities as the teacher. We will further explain the loss used in SEED.
 
-## Loss
+### Loss
 
 In self-supervised learning, a supervised objective is formed from the input rather than human annotations. In this case, the supervised objective is predicting the current image representation from a queue containing the current representation and negative examples. Knowledge distillation is applied with respect to this objective. The scores from applying the softmax to the teacher similarity vector form the soft label.
 
@@ -139,13 +139,13 @@ $$
 
 Referring to the formula for cross-entropy. $$\textbf{p}^T(..)$$ corresponds to the label $$y_i$$. In classification, $$y_i$$ would be binary or a one-hot encoded vector. In this case, $$\textbf{p}^T(..)$$ is a score between 0 and 1. As in KD, this is a soft label. With hard labels and standard contrastive learning, the scores would be binary with a 1 for the current datapoint. $$\textbf{p}^S(..)$$ corresponds to the prediction $$\hat{y}_i$$. Here the prediction is the student similarity score. We want the student to produce similarity scores matching the teacher.
 
-## SEED vs MoCo
+### SEED vs MoCo
 
 SEED is trained very similarly to MoCo. The differences are the lack of momentum weight updates and the soft contrastive loss.
 
 {% include figure.liquid loading="lazy" path="assets/img/blog/distillation_ssl/seed2.png" caption="SEED training" alt="SEED training" width=700%}
 
-# Self-supervised vs Supervised Knowledge Distillation
+## Self-supervised vs Supervised Knowledge Distillation
 
 SEED or self-supervised distillation in general does not aim to replace supervised knowledge distillation. The authors report their best results when training models with both self-supervised and supervised knowledge distillation.
 
@@ -153,7 +153,7 @@ SEED or self-supervised distillation in general does not aim to replace supervis
 
 SEED allows for more effective self-supervised training of smaller models. It is better to train a large model with SSL and distill it to a small model than to train the small model directly. After SEED pretraining, the model can be fine-tuned with supervised knowledge distillation with the downstream task. In this step, the student is initialized from the self-supervised KD trained model, instead of initializing from scratch.
 
-# Conclusion
+## Conclusion
 
 Self-supervised knowledge distillation allows the impressive gains of large SSL models to be transferred to smaller neural networks. This allows for more applications of these models. We can even view knowledge distillation as a form of self-supervised learning. Hard labels are not used in SSL. The soft labels provide self-supervision since they are produced from the data.
 

@@ -17,7 +17,7 @@ Lecture Notes: [https://diffusion.csail.mit.edu/docs/lecture-notes.pdf](https://
 
 [Lab Three](https://colab.research.google.com/drive/1To2PMqOHaqNF5ORPLUOOOLxb48v0MWZY)
 
-# Generative Modeling
+## Generative Modeling
 
 The quality of a generation can be interpreted as the probability than the generated object came from a target distribution. For example, if you are generating images of dogs we want to measure the probability it came from the distribution of dog images.
 
@@ -49,7 +49,7 @@ $$
 
 The generative model transforms this into the data distribution.
 
-## Flow Models
+### Flow Models
 
 **Trajectory**
 
@@ -97,7 +97,7 @@ A vector field defines an ODE. A trajectory is a solution. A flow is a collectio
 
 Picard-Lindelöf theorem: If the vector field is continuously differentiable with bounded derivatives then a solution exists. This is true when the vector field is Lipschitz. In ML, the derivatives of the models are never unbounded so we always get solutions.
 
-### ODE Solutions
+#### ODE Solutions
 
 **Closed Form**
 
@@ -135,7 +135,7 @@ ODE: $$\frac{d}{dt} X_t = u_t^{\theta}(X_t)$$
 
 Goal: $$X_1 \sim p_{\mathrm{data}}$$
 
-## Diffusion Models
+### Diffusion Models
 
 $$X_t$$ is a random variable
 
@@ -165,7 +165,7 @@ The SDE is the same as the ODE but with a stochastic term. $$\sigma_t$$ is the s
 
 $$W$$ is Brownian motion.
 
-### **Brownian Motion**
+#### **Brownian Motion**
 
 Continuous random walk
 
@@ -177,7 +177,7 @@ Stochastic process: $$W=(W_t)_{t\geq0}$$
 
 Brownian motion is a Gaussian process. It is not differentiable because it is stochastic. Even with infinitesimally small increments the increments are stochastic so it is impossible to define a derivative.
 
-### State Updates
+#### State Updates
 
 **ODE**
 
@@ -207,7 +207,7 @@ The standard deviation of the error goes to 0.
 
 SDEs also have unique solutions for all vector fields with bounded derivatives and if it is Lipschitz. Additionally the diffusion coefficient has to be continuous.
 
-### Sampling from SDE
+#### Sampling from SDE
 
 Euler-Maruyama method
 
@@ -237,7 +237,7 @@ SDE: $$dX_t = u_t^{\theta}(X_t)dt+\sigma_tdW_t$$
 
 Goal: $$X_1 \sim p_{\mathrm{data}}$$
 
-### Summary
+#### Summary
 
 **Flow Model**
 
@@ -257,7 +257,7 @@ Simulate from t=0 to t=1 and return $$X_1$$.
 
 The only difference is the stochastic component in the updates.
 
-# Training Target
+## Training Target
 
 We want to construct a target to train the vector field.
 
@@ -269,7 +269,7 @@ Conditional: per single data points
 
 Marginal: across all data points
 
-### **Conditional Probability Path**
+#### **Conditional Probability Path**
 
 Dirac distribution: distribution always has the same value. $$z\in \mathbb{R}^d, \delta_z, x\sim \delta_z \rightarrow X=z$$
 
@@ -286,7 +286,7 @@ Noise schedulers: $$\alpha_t, \beta_t \quad\text{s.t.}\quad \alpha_0 = 0, \alpha
 
 example values: $$\alpha_t = t, \beta_t = 1-t$$
 
-### **Marginal Probability Path**
+#### **Marginal Probability Path**
 
 $$z\sim p_{\text{data}}, x \sim p_t(\cdot\vert z) \rightarrow x\sim p_t$$
 
@@ -295,7 +295,7 @@ We marginalize over $$z$$.
 1. $$p_t(x) = \int p_t(x\vert z)p_{\text{data}}(z)dz$$
 2. $$p_0 = p_{\text{init}}$$, $$p_1 = p_{\text{data}}$$
 
-### Conditional Vector Field
+#### Conditional Vector Field
 
 Definition:
 
@@ -317,7 +317,7 @@ $$
 
 Dot notation means derivative: $$\dot{\alpha}_t = \frac{d}{dt}\alpha_t$$
 
-### Marginal vector field
+#### Marginal vector field
 
 Definition:
 
@@ -357,15 +357,15 @@ $$
 \end{aligned}
 $$
 
-## Score Functions
+### Score Functions
 
-### Conditional
+#### Conditional
 
 $$
 \nabla_x\log p_t(x|z)
 $$
 
-### Marginal
+#### Marginal
 
 $$
 \nabla_x\log p_t(x)
@@ -390,7 +390,7 @@ $$
 \nabla \log p_t(x|z) = - \frac{x - a_t z}{\beta_t^2}
 $$
 
-### SDE Extension Trick
+#### SDE Extension Trick
 
 Let $$u_t ^{\text{target}}(x)$$ be the same. For an arbitrary $$\sigma_t\geq 0$$
 
@@ -425,7 +425,7 @@ $$\Delta$$ is the Laplacian operator.
 
 Conditional VF is just a weighted average between $$x$$ and $$z$$.
 
-# Flow Matching
+## Flow Matching
 
 Goal: Train $$u_t^{\theta} = u_t^{\text{target}}$$
 
@@ -470,7 +470,7 @@ $$
 \end{aligned}
 $$
 
-# Score Matching
+## Score Matching
 
 Score Network: $$s_t^{\theta}$$
 
@@ -520,7 +520,7 @@ $$
 
 We only need to train a vector field or the score network.
 
-# Image Generation
+## Image Generation
 
 Conditional/Guided generation: generate with a text prompt or label. We don’t condition on the latent $$z$$ here as we use the marginal definitions.
 
@@ -538,7 +538,7 @@ $$
 
 If we fix $$y$$, we get the unguided loss where we only need to sample $$z$$.
 
-## Classifier Free Guidance
+### Classifier Free Guidance
 
 For Gaussian probability path: $$p_t(x\vert z) = \mathcal{N}(\alpha_tx, \beta_t^2I_d)$$ (proof in lecture notes)
 
@@ -604,7 +604,7 @@ $$
 dX_t = \left[(1 - w)u_t^{\theta}(X_t|\varnothing) + wu_t^{\theta}(X_t|y)\right]dt
 $$
 
-## Architecture
+### Architecture
 
 **U-Nets**
 
@@ -628,7 +628,7 @@ Generative modeling can also be applied in the latent space. The idea here is th
 
 Stable Diffusion 3 uses a pretrained autoencoder and conditions on text embeddings for text conditioning.
 
-# Resources
+## Resources
 
 - https://diffusionflow.github.io/
 - https://arxiv.org/pdf/2406.08929

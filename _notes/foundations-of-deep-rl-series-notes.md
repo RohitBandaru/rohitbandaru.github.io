@@ -9,13 +9,13 @@ toc:
   sidebar: left
 ---
 
-# L1
+## L1
 
 https://www.youtube.com/watch?v=2GwBez0D20A&list=PLwRJQ4m4UJjNymuBM9RdmB3Z9N5-0IlY0&index=1&ab_channel=PieterAbbeel
 
 https://www.dropbox.com/scl/fi/rvbpc40ozhstnwhk7h5b7/l1-mdps-exact-methods.pdf?rlkey=5bibe5t8cqmpm9dhth969iiq6&e=1&dl=0
 
-### Notation for Markov Decision Processes (MDPs)
+#### Notation for Markov Decision Processes (MDPs)
 
 Set of states: $$S$$
 
@@ -26,7 +26,7 @@ Reward function ($$r(s, a, s')$$): Given a state action pair and the resulting n
 Discount factor ($$\gamma$$): factor to make future rewards valued less than immediate rewards.
 Horizon ($$H$$): number of actions to take
 
-### Objective
+#### Objective
 
 Learn a policy $$\pi$$ that maps states to actions to maximize the sum of discounted rewards:
 
@@ -36,7 +36,7 @@ $$
 
 Policy can be a deterministic mapping of states to actions $$\pi(s)$$. Or we can define a stochastic policy that gives a probability distribution over all actions $$\pi(a\vert s)$$.
 
-### Value Iteration
+#### Value Iteration
 
 Optimal Value Function:
 
@@ -52,7 +52,7 @@ $$
 
 The values are initialized to 0, and are updated by looking ahead to the values of the next states. This can be proven to converge to the optimal infinite horizon policy.
 
-### Q-Value Iteration
+#### Q-Value Iteration
 
 $$Q^*(s,a)$$: expected utility from taking an action and a state and acting optimally after
 
@@ -64,7 +64,7 @@ $$
 Q_{k+1}(s, a) \leftarrow \sum_{s'} P(s'|s, a) \left( R(s, a, s') + \gamma \max_{a'} Q_k(s', a') \right)
 $$
 
-### Policy Iteration
+#### Policy Iteration
 
 1. Policy evaluation: run value iteration while fixing the policy
    1. $$V_{i+1}^{\pi_{k}}(s) \leftarrow \sum_{s'} P(s'\vert s, \pi_k(s)) [R(s, \pi_k(s), s') + \gamma V_i^{\pi_k}(s')]$$
@@ -73,11 +73,11 @@ $$
 
 The key difference between this and value iteration is that we get the action from the policy rather than looping through all possible actions to find the action with the maximum rewards. Policy iteration is generally more efficient.
 
-### Maximum Entropy Formulation
+#### Maximum Entropy Formulation
 
 The policy incorporates higher entropy to encourage exploration. This approach replaces the standard max operation with a temperature-scaled softmax. Instead of always selecting the optimal action, the agent occasionally chooses suboptimal actions to better explore the state-action space.
 
-# L2
+## L2
 
 https://www.youtube.com/watch?v=Psrhxy88zww&list=PLwRJQ4m4UJjNymuBM9RdmB3Z9N5-0IlY0&index=6
 
@@ -124,7 +124,7 @@ $$
 
 The update is a simple least squares regression loss with learning rate $$\alpha$$.
 
-## [DQN](https://www.nature.com/articles/nature14236)
+### [DQN](https://www.nature.com/articles/nature14236)
 
 [Arxiv paper](https://arxiv.org/abs/1312.5602), [Nature paper](https://www.nature.com/articles/nature14236)
 
@@ -140,7 +140,7 @@ The algorithm maintains two Q functions: $$Q$$ and $$\hat{Q}$$, initialized with
 
 The Atari implementation included several optimizations: RMSProp optimizer instead of vanilla SGD, Huber loss in place of squared loss, and $$\epsilon$$ annealing to gradually reduce exploration.
 
-## [Double DQN](https://arxiv.org/abs/1509.06461)
+### [Double DQN](https://arxiv.org/abs/1509.06461)
 
 When selecting the optimal action in target values, there is a bias toward actions with higher Q-values. Some actions become overestimated while others become underestimated. The argmax in the target function selects only the overestimated actions, creating a bias. This bias can compound as overestimated actions become even more overestimated.
 
@@ -158,7 +158,7 @@ $$
 
 The outer Q function with $$\theta^-$$ doesn't need to output the highest Q-value for the state since the max is determined separately. This breaks the correlation and reduces the bias of the loss.
 
-## [**Prioritized Experience Replay**](https://arxiv.org/abs/1511.05952)
+### [**Prioritized Experience Replay**](https://arxiv.org/abs/1511.05952)
 
 In the standard DQN algorithm, all transitions are sampled with equal probability. This modification changes this to sample based on absolute Bellman error:
 
@@ -168,11 +168,11 @@ $$
 
 This means that transitions with a larger target discrepancy are sampled more often. These are the more difficult transitions that need more updates to learn. This leads to faster training.
 
-## Tutorials
+### Tutorials
 
 https://pytorch.org/tutorials/intermediate/reinforcement_q_learning.html
 
-# L3
+## L3
 
 https://www.youtube.com/watch?v=AKbX1Zvo7r8&list=PLwRJQ4m4UJjNymuBM9RdmB3Z9N5-0IlY0&index=3
 
@@ -182,7 +182,7 @@ Stochastic policy ($$\pi_{\theta}(u\vert s)$$): for each state a model parameter
 
 Sometimes policies are easier to define than Q or value functions. Q-learning also requires looping over all actions which may be infeasible with large action spaces.
 
-### Likelihood Ratio Policy Gradient
+#### Likelihood Ratio Policy Gradient
 
 $$\tau$$ denotes a state action sequence or trajectory: $$s_o,u_0,…,s_H,u_H$$
 
@@ -210,7 +210,7 @@ $$
 
 This does not require the reward function to be known or differentiable. The sample space can also be discrete. We only require the parameters to be differentiable.
 
-### Temporal Decomposition
+#### Temporal Decomposition
 
 So far, we are shifting the probabilities of entire trajectories. However, we may want be more localized and shift parts of the trajectories.
 
@@ -222,13 +222,13 @@ $$
 
 Since the dynamics model term doesn't depend on $$\theta$$, we can drop it from the equation. This reformulation shows how policy gradients work: they learn to increase probabilities for state-action pairs that lead to higher rewards while decreasing probabilities for pairs that lead to lower rewards. Through sampling multiple trajectories, this approach gradually learns effective policies.
 
-### Baseline Subtraction
+#### Baseline Subtraction
 
 In the default formulation, trajectories with positive rewards always have their probabilities increased. Over time, trajectories with higher rewards dominate those with lower rewards. Only trajectories with negative rewards have their probabilities decreased. However, we want to decrease the probabilities of trajectories that perform below average. This is important because in some environments, all trajectories might have only positive rewards or only negative rewards. Baseline subtraction addresses this by centering the trajectory rewards around 0, which enables more effective learning by reducing the variance of the gradients.
 
 We simply subtract a baseline $$b$$ from all trajectory rewards: $$R(\tau^{(i)})-b$$. This baseline value cannot depend on the parameters $$\theta$$ as to not affect the gradients.
 
-### Temporal Structure on Rewards
+#### Temporal Structure on Rewards
 
 We can also decompose the rewards based on the time. We also split the past rewards and expected future rewards.
 
@@ -244,7 +244,7 @@ $$
 
 The baseline values can depend on the current state.
 
-### Baseline Choices
+#### Baseline Choices
 
 - Constant baseline: average rewards of all trajectories
   - $$b = \mathbb{E}[R(\tau)] \approx \frac{1}{m} \sum_{i=1}^{m} R(\tau^{(i)})$$
@@ -259,7 +259,7 @@ The baseline values can depend on the current state.
   - The updates are higher if the rewards are higher than that of the current policy. This is intuitive in that updates are scaled based on the difference with the current policy.
   - $$b(s_t) = \mathbb{E}\left[r_t + r_{t+1} + r_{t+2} + ... + r_{H-1} \right] = V^{\pi}(s_t)$$
 
-### Value Function Estimation
+#### Value Function Estimation
 
 Monte-Carlo estimation of $$V^{\pi}(s_t)$$. We parameterize $$V$$ with $$\phi$$, which can be a neural network. Given $$m$$ trajectories under the current policy, we can train the value function with the true rewards as a label.
 
@@ -273,7 +273,7 @@ $$
 \phi_{i+1} \leftarrow \min_{\phi} \sum_{(s, u, s', r)} \left\| r + V_{\phi_i}^{\pi}(s') - V_{ϕ}(s) \right\|_2^2 + \lambda \left\| \phi - \phi_i \right\|_2^2
 $$
 
-### Vanilla Policy Gradient Algorithm
+#### Vanilla Policy Gradient Algorithm
 
 1. Initialize a policy $$\theta$$
 2. At each iteration sample $$m$$ trajectories from the current policy
@@ -282,7 +282,7 @@ $$
 5. Update the policy at the end of each iteration using the policy gradient $$\hat{g}$$.
    1. Sum for each trajectory and timestep: $$\nabla_{\theta} \log \pi(a_t \vert  s_t, \theta) \hat{A}_t$$
 
-### Advantage Estimation
+#### Advantage Estimation
 
 We want to improve our calculation of the rewards from taking an action: $$\sum_{k=t}^{H-1} R(s_{k}^{(i)}, u_{k}^{(i)})$$. This can also be referred to as $$Q^{\pi}(s,u)$$.
 
@@ -327,7 +327,7 @@ We are optimizing two neural networks in parallel with separate learning rates $
 
 More details on Policy Gradient Methods: [https://lilianweng.github.io/posts/2018-04-08-policy-gradient/](https://lilianweng.github.io/posts/2018-04-08-policy-gradient/)
 
-# L4
+## L4
 
 https://www.youtube.com/watch?v=KjWF8VIMGiY&list=PLwRJQ4m4UJjNymuBM9RdmB3Z9N5-0IlY0&index=4
 
@@ -349,13 +349,13 @@ $$
 
 We can estimate this expectation by sampling trajectories from the old policy to obtain a policy gradient for updating $$\theta$$. A key insight is that $$\theta_{old}$$ need not be the current policy. When it is the current policy, this reduces to vanilla policy gradients. This flexibility proves valuable when we want to perform multiple gradient updates using a single batch of sampled trajectories.
 
-### Step Size
+#### Step Size
 
 Small step sizes may prevent reaching a good policy, especially under data constraints. Large step sizes can result in being stuck in bad policies.
 
 Simple step-sizing: linear search in the direction of the gradient by trying different values for the step size. This is simple but expensive as it requires many policy evaluations for a single update. It is also limited as a first-order approximation.
 
-### Trust Region Policy Optimization ([TRPO](https://arxiv.org/abs/1502.05477))
+#### Trust Region Policy Optimization ([TRPO](https://arxiv.org/abs/1502.05477))
 
 We use the importance sampling ratio to perform multiple updates from a single set of trajectories under an old policy. This is a higher order approximation.
 
@@ -394,7 +394,7 @@ We unroll the probabilities of the trajectories using the dynamics model $$P(s_{
 
 [OpenAI TRPO Documentation](https://spinningup.openai.com/en/latest/algorithms/trpo.html)
 
-### Proximal Policy Optimization ([PPO](https://arxiv.org/abs/1707.06347))
+#### Proximal Policy Optimization ([PPO](https://arxiv.org/abs/1707.06347))
 
 PPO is currently one of the most popular RL algorithms. It is commonly used for RLHF. It is an improvement upon TRPO. Rather than conjugate gradients, we want to use first-order optimizers like Adam and RMSProp. This makes PPO more effective with deep learning model architectures.
 
@@ -438,13 +438,13 @@ This mechanism ensures proper clipping based on both the ratio and advantage's a
 
 This approach simplifies the optimization objective by eliminating the need to update $$\beta$$. Instead, we only need to tune the hyperparameter $$\epsilon$$. The purpose behind the KL constraint and clipping is to only update the policy in a trusted region around the old policy where the data is collected.
 
-# L5
+## L5
 
 https://www.youtube.com/watch?v=pg-lKy7JIRk&list=PLwRJQ4m4UJjNymuBM9RdmB3Z9N5-0IlY0&index=5
 
 Off policy methods are more sample efficient. We can learn more from fewer samples, but with more computation used for learning.
 
-### **Deep Deterministic Policy Gradient ([DDPG](https://arxiv.org/abs/1509.02971))**
+#### **Deep Deterministic Policy Gradient ([DDPG](https://arxiv.org/abs/1509.02971))**
 
 DDPG can be viewed as a policy gradient version of DQN. Like with policy gradients, we sample $$m$$ rollouts in an iteration. We add noise to these sampled rollouts for exploration.
 
@@ -478,7 +478,7 @@ $$
 
 This is similar to Q value iteration, but while increasing the probability of actions with higher Q values. We can also use a replay buffer to train on trajectories for more iterations. Unlike in DQN, we have separate models for Q and the policy, which makes this an actor critic method. Since we have a separate policy model, this works with continuous actions and we don’t have to iterate over a discrete action space.
 
-### Soft Actor Critic ([SAC](https://arxiv.org/abs/1801.01290))
+#### Soft Actor Critic ([SAC](https://arxiv.org/abs/1801.01290))
 
 This method is the maximum entropy version of DDPG. We maximize the entropy of the policy in the objective.
 
@@ -510,7 +510,7 @@ We sample actions from the policy to perform this update. Like DDPG, we can use 
 
 [OpenAI Documentation](https://spinningup.openai.com/en/latest/algorithms/sac.html)
 
-# L6
+## L6
 
 https://www.youtube.com/watch?v=2o1yrkbpcUk&list=PLwRJQ4m4UJjNymuBM9RdmB3Z9N5-0IlY0&index=6
 
@@ -530,7 +530,7 @@ These algorithms are best understood through code rather than math.
 
 ![Screenshot 2025-01-04 at 12.35.55 PM.png](/assets/img/notes/foundations-of-deep-rl-series-notes/model-based-rl-algorithms.png)
 
-### [Model Ensemble Trust Region Policy Optimization](https://arxiv.org/abs/1802.10592)
+#### [Model Ensemble Trust Region Policy Optimization](https://arxiv.org/abs/1802.10592)
 
 This addresses the problem of the policy overfitting in regions where the model is undertrained. We want to avoid overfitting to the model’s bias.
 
@@ -540,7 +540,7 @@ We first sample trajectories from the real environment using the policy and trai
 
 ![Screenshot 2025-01-04 at 12.36.31 PM.png](/assets/img/notes/foundations-of-deep-rl-series-notes/me-trpo-algorithm.png)
 
-### [Model-based via Meta-Policy Optimization MB-MPO](https://arxiv.org/abs/1809.05214)
+#### [Model-based via Meta-Policy Optimization MB-MPO](https://arxiv.org/abs/1809.05214)
 
 The goal is to learn an adaptive policy that can adapt to any learned model in the ensemble.
 
